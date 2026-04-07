@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXO — Sistema de Gestão Rural</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #080F0A;
+    --bg2: #0C1710;
+    --sidebar: #0A140D;
+    --card: #0F1E13;
+    --card2: #142219;
+    --border: #1D3422;
+    --border2: #264832;
+    --green: #3DB85A;
+    --green-dim: #2A8A40;
+    --green-glow: rgba(61,184,90,0.15);
+    --amber: #D4900A;
+    --amber-dim: #9E6A05;
+    --amber-glow: rgba(212,144,10,0.15);
+    --red: #E05252;
+    --red-dim: #9B2E2E;
+    --blue: #4A90D9;
+    --text: #D6E8D8;
+    --text2: #7A9E7E;
+    --text3: #4A6B4E;
+    --white: #F0F7F0;
+    --sidebar-w: 260px;
+    --header-h: 60px;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; height: 100vh; width: 100vw; overflow: hidden; position: relative; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    flex-shrink: 0;
+    transition: transform var(--transition);
+    z-index: 100;
+    position: relative;
+  }
+
+  .sidebar-logo {
+    padding: 0 22px;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .logo-mark {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--green), var(--green-dim));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800; font-size: 18px;
+    color: #fff;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px var(--green-glow);
+  }
+
+  .logo-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 22px;
+    color: var(--white);
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-top: 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  .sidebar-scroll { overflow-y: auto; flex: 1; padding: 12px 0; }
+  .sidebar-scroll::-webkit-scrollbar { width: 3px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+  .nav-group-label {
+    font-size: 9.5px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 14px 22px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 22px;
+    cursor: pointer;
+    border-radius: 0;
+    transition: all var(--transition);
+    color: var(--text2);
+    font-size: 13.5px;
+    font-weight: 500;
+    position: relative;
+    border-left: 2px solid transparent;
+    user-select: none;
+  }
+
+  .nav-item:hover { color: var(--text); background: rgba(61,184,90,0.06); }
+
+  .nav-item.active {
+    color: var(--green);
+    background: var(--green-glow);
+    border-left-color: var(--green);
+  }
+
+  .nav-item .icon-wrap {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .nav-item .icon-wrap svg { width: 16px; height: 16px; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--amber);
+    color: #000;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-badge.green { background: var(--green); }
+  .nav-badge.red { background: var(--red); }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--green-dim), var(--green));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 10.5px; color: var(--text3); }
+
+  /* ── MAIN ── */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* ── TOPBAR ── */
+  #topbar {
+    height: var(--header-h);
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  #menu-btn {
+    display: none;
+    background: none; border: none;
+    color: var(--text2); cursor: pointer;
+    padding: 4px;
+  }
+
+  .topbar-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    color: var(--white);
+  }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+  .offline-badge {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--amber-glow);
+    border: 1px solid var(--amber-dim);
+    color: var(--amber);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .offline-badge.online { background: var(--green-glow); border-color: var(--green-dim); color: var(--green); }
+  .offline-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .icon-btn {
+    width: 34px; height: 34px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all var(--transition);
+    position: relative;
+  }
+
+  .icon-btn:hover { color: var(--text); border-color: var(--border2); }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  .notif-dot {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    border: 1.5px solid var(--bg2);
+  }
+
+  /* ── CONTENT ── */
+  #content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--bg);
+  }
+
+  #content::-webkit-scrollbar { width: 5px; }
+  #content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  .view { display: none; animation: fadeIn 0.25s ease; }
+  .view.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── OVERLAY ── */
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 99;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card-sm { padding: 14px 18px; }
+
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    color: var(--white);
+  }
+
+  .card-sub { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+
+  /* ── GRID ── */
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g12 { grid-template-columns: 1fr 2fr; }
+  .g21 { grid-template-columns: 2fr 1fr; }
+  .g13 { grid-template-columns: 1fr 3fr; }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: border-color var(--transition);
+  }
+
+  .stat-card:hover { border-color: var(--border2); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+  }
+
+  .stat-card.amber::before { background: linear-gradient(90deg, var(--amber), transparent); }
+  .stat-card.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+  .stat-card.blue::before { background: linear-gradient(90deg, var(--blue), transparent); }
+
+  .stat-label { font-size: 11px; color: var(--text3); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: var(--white); line-height: 1.1; margin: 6px 0 4px; }
+  .stat-change { font-size: 11.5px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+  .stat-icon { position: absolute; top: 16px; right: 18px; color: var(--text3); opacity: 0.5; }
+  .stat-icon svg { width: 22px; height: 22px; }
+
+  /* ── SECTION HEADER ── */
+  .section-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 10px;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    color: var(--white);
+  }
+
+  .section-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-primary:hover { background: #4ed068; box-shadow: 0 0 20px var(--green-glow); }
+
+  .btn-outline { background: transparent; color: var(--text2); border-color: var(--border2); }
+  .btn-outline:hover { color: var(--text); border-color: var(--text3); background: var(--card2); }
+
+  .btn-amber { background: var(--amber); color: #000; border-color: var(--amber); font-weight: 700; }
+  .btn-amber:hover { background: #e6a020; }
+
+  .btn-ghost { background: transparent; color: var(--text2); border: none; padding: 6px 10px; }
+  .btn-ghost:hover { color: var(--text); }
+
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 4px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 500px; }
+  thead th {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background var(--transition); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--card2); }
+  tbody td { padding: 11px 14px; font-size: 13px; color: var(--text); vertical-align: middle; }
+  .td-mono { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px; }
+
+  /* ── TAGS ── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  .tag-green { background: var(--green-glow); color: var(--green); border: 1px solid rgba(61,184,90,0.3); }
+  .tag-amber { background: var(--amber-glow); color: var(--amber); border: 1px solid rgba(212,144,10,0.3); }
+  .tag-red { background: rgba(224,82,82,0.12); color: var(--red); border: 1px solid rgba(224,82,82,0.3); }
+  .tag-blue { background: rgba(74,144,217,0.12); color: var(--blue); border: 1px solid rgba(74,144,217,0.3); }
+  .tag-gray { background: rgba(122,158,126,0.1); color: var(--text2); border: 1px solid var(--border2); }
+
+  /* ── PROGRESS ── */
+  .progress { height: 5px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 10px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+  .pb-green { background: linear-gradient(90deg, var(--green-dim), var(--green)); }
+  .pb-amber { background: linear-gradient(90deg, var(--amber-dim), var(--amber)); }
+  .pb-red { background: linear-gradient(90deg, var(--red-dim), var(--red)); }
+  .pb-blue { background: linear-gradient(90deg, #2E6DAD, var(--blue)); }
+
+  /* ── INPUT ── */
+  .input-group { margin-bottom: 14px; }
+  .input-label { font-size: 11.5px; font-weight: 600; color: var(--text2); margin-bottom: 5px; display: block; letter-spacing: 0.3px; }
+  .input, select, textarea {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition);
+    appearance: none;
+  }
+  .input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-glow); }
+  select option { background: var(--card2); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .form-grid { display: grid; gap: 12px; }
+  .fg2 { grid-template-columns: 1fr 1fr; }
+  .fg3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 2px; background: var(--card2); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 18px; }
+  .tab-btn {
+    flex: 1;
+    padding: 7px 12px;
+    background: none;
+    border: none;
+    border-radius: calc(var(--radius-sm) - 2px);
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    color: var(--text2);
+    transition: all var(--transition);
+  }
+  .tab-btn.active { background: var(--card); color: var(--white); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+  /* ── ALERT ── */
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    margin-bottom: 10px;
+  }
+
+  .alert svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; }
+  .alert-green { background: var(--green-glow); border-color: rgba(61,184,90,0.3); color: var(--green); }
+  .alert-amber { background: var(--amber-glow); border-color: rgba(212,144,10,0.3); color: var(--amber); }
+  .alert-red { background: rgba(224,82,82,0.1); border-color: rgba(224,82,82,0.3); color: var(--red); }
+  .alert-text { font-size: 12.5px; color: var(--text); }
+  .alert-title { font-weight: 700; margin-bottom: 1px; }
+
+  /* ── MAP PLACEHOLDER ── */
+  .map-container {
+    background: var(--card2);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--text3);
+    border: 1px solid var(--border);
+  }
+
+  .map-svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ── GAUGE ── */
+  .gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .gauge-label { font-size: 12px; color: var(--text3); text-align: center; }
+  .gauge-value { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; color: var(--white); }
+
+  /* ── TIMELINE ── */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item {
+    display: flex;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 18px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 20px;
+  }
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    margin-top: 4px;
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+  .tl-dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber-glow); }
+  .tl-dot.red { background: var(--red); box-shadow: none; }
+  .tl-dot.gray { background: var(--text3); box-shadow: none; }
+  .tl-connector {
+    width: 1px;
+    flex: 1;
+    background: var(--border);
+    margin-top: 4px;
+  }
+  .tl-content {}
+  .tl-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .tl-meta { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .kpi {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+  }
+
+  .kpi-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; font-family: 'Barlow Condensed', sans-serif; }
+  .kpi-value { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; color: var(--white); margin-top: 4px; }
+  .kpi-unit { font-size: 11px; color: var(--text3); }
+
+  /* ── CHART CONTAINER ── */
+  .chart-box { position: relative; }
+  .chart-box canvas { max-height: 240px; }
+
+  /* ── MAPA TALHOES (SVG) ── */
+  .field-map {
+    background: #0B1F10;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    padding: 10px;
+    position: relative;
+    min-height: 220px;
+    overflow: hidden;
+  }
+
+  .field-map svg { width: 100%; height: 100%; }
+
+  /* ── SILO VISUAL ── */
+  .silo-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .silo-container {
+    width: 60px;
+    height: 120px;
+    background: var(--bg);
+    border: 1.5px solid var(--border2);
+    border-radius: 4px 4px 2px 2px;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .silo-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transition: height 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .silo-pct {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--white);
+  }
+
+  .silo-name { font-size: 10px; color: var(--text3); text-align: center; }
+
+  /* ── MAQUINARIO CARDS ── */
+  .machine-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color var(--transition);
+    cursor: default;
+  }
+
+  .machine-card:hover { border-color: var(--border2); }
+
+  .machine-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+
+  .machine-icon svg { width: 20px; height: 20px; }
+
+  /* ── RH ── */
+  .worker-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .worker-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-dim), var(--green));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 15px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* ── PECUARIA ── */
+  .animal-stat {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 14px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .animal-stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .animal-stat-label { font-size: 11px; color: var(--text3); text-align: center; }
+
+  /* ── INTEGRATION DOTS ── */
+  .integration-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--card2);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .integ-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .integ-dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .integ-dot.off { background: var(--text3); }
+  .integ-dot.warn { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+
+  .integ-name { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+  .integ-val { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: var(--white); }
+  .integ-unit { font-size: 10px; color: var(--text3); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.22s ease;
+  }
+
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 17px; color: var(--white); }
+  .modal-close { background: none; border: none; color: var(--text3); cursor: pointer; padding: 4px; border-radius: 4px; transition: color var(--transition); }
+  .modal-close:hover { color: var(--text); }
+  .modal-close svg { width: 18px; height: 18px; }
+  .modal-body { padding: 20px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--border); }
+
+  /* ── SPACER ── */
+  .mt8 { margin-top: 8px; }
+  .mt12 { margin-top: 12px; }
+  .mt16 { margin-top: 16px; }
+  .mt20 { margin-top: 20px; }
+  .mb8 { margin-bottom: 8px; }
+  .mb12 { margin-bottom: 12px; }
+  .mb16 { margin-bottom: 16px; }
+  .mb20 { margin-bottom: 20px; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* ── FLEX UTILS ── */
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .gap6 { gap: 6px; }
+  .gap10 { gap: 10px; }
+  .gap12 { gap: 12px; }
+  .gap16 { gap: 16px; }
+  .flex1 { flex: 1; }
+  .w100 { width: 100%; }
+
+  /* ── TEXT UTILS ── */
+  .text-sm { font-size: 12px; }
+  .text-xs { font-size: 11px; }
+  .text-green { color: var(--green); }
+  .text-amber { color: var(--amber); }
+  .text-red { color: var(--red); }
+  .text-dim { color: var(--text3); }
+  .text-2 { color: var(--text2); }
+  .text-bold { font-weight: 700; }
+  .font-cond { font-family: 'Barlow Condensed', sans-serif; }
+  .text-right { text-align: right; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    #sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100%;
+      transform: translateX(-100%);
+    }
+    #sidebar.open { transform: translateX(0); }
+    #menu-btn { display: flex; }
+    #overlay.open { display: block; }
+    .g4 { grid-template-columns: repeat(2, 1fr); }
+    .g3 { grid-template-columns: repeat(2, 1fr); }
+    .g12 { grid-template-columns: 1fr; }
+    .g21 { grid-template-columns: 1fr; }
+    .g13 { grid-template-columns: 1fr; }
+    #content { padding: 16px; }
+    .fg3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .g4 { grid-template-columns: 1fr 1fr; }
+    .g3 { grid-template-columns: 1fr; }
+    .g2 { grid-template-columns: 1fr; }
+    .fg2 { grid-template-columns: 1fr; }
+    .fg3 { grid-template-columns: 1fr; }
+    .tabs { flex-wrap: wrap; }
+    .tab-btn { flex: none; min-width: 80px; }
+    #content { padding: 12px; }
+    .topbar-title { font-size: 15px; }
+  }
+
+  /* ── CHART LEGEND ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── WEATHER CARD ── */
+  .weather-card {
+    background: linear-gradient(135deg, #0D1F12, #112B18);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+
+  .weather-temp {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  /* ── LOADING BARS ANIMATION ── */
+  @keyframes shimmer {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.5; }
+  }
+
+  .pulse { animation: shimmer 2s infinite; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">AX</div>
+      <div>
+        <div class="logo-text">AXO</div>
+        <div class="logo-sub">Gestao Rural</div>
+      </div>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="nav-group-label">Principal</div>
+      <div class="nav-item active" onclick="navigate('dashboard', this)">
+        <div class="icon-wrap"><i data-lucide="layout-dashboard"></i></div>
+        Dashboard
+      </div>
+
+      <div class="nav-group-label">Financeiro</div>
+      <div class="nav-item" onclick="navigate('financeiro', this)">
+        <div class="icon-wrap"><i data-lucide="bar-chart-2"></i></div>
+        Dashboard Financeiro
+      </div>
+      <div class="nav-item" onclick="navigate('arrendamentos', this)">
+        <div class="icon-wrap"><i data-lucide="file-text"></i></div>
+        Arrendamentos
+        <span class="nav-badge amber">3</span>
+      </div>
+      <div class="nav-item" onclick="navigate('lcdpr', this)">
+        <div class="icon-wrap"><i data-lucide="book-open"></i></div>
+        LCDPR
+      </div>
+      <div class="nav-item" onclick="navigate('fiscal', this)">
+        <div class="icon-wrap"><i data-lucide="receipt"></i></div>
+        Docs Fiscais
+      </div>
+
+      <div class="nav-group-label">Operacional</div>
+      <div class="nav-item" onclick="navigate('operacional', this)">
+        <div class="icon-wrap"><i data-lucide="sprout"></i></div>
+        Modulo Operacional
+      </div>
+      <div class="nav-item" onclick="navigate('insumos', this)">
+        <div class="icon-wrap"><i data-lucide="package"></i></div>
+        Insumos
+        <span class="nav-badge red">!</span>
+      </div>
+      <div class="nav-item" onclick="navigate('armazenagem', this)">
+        <div class="icon-wrap"><i data-lucide="database"></i></div>
+        Armazenagem
+      </div>
+      <div class="nav-item" onclick="navigate('maquinario', this)">
+        <div class="icon-wrap"><i data-lucide="settings"></i></div>
+        Maquinario
+      </div>
+
+      <div class="nav-group-label">Campo</div>
+      <div class="nav-item" onclick="navigate('mapas', this)">
+        <div class="icon-wrap"><i data-lucide="map"></i></div>
+        Mapas / Talhoes
+      </div>
+      <div class="nav-item" onclick="navigate('pecuaria', this)">
+        <div class="icon-wrap"><i data-lucide="beef"></i></div>
+        Pecuaria
+      </div>
+      <div class="nav-item" onclick="navigate('rastreabilidade', this)">
+        <div class="icon-wrap"><i data-lucide="shield-check"></i></div>
+        Rastreabilidade
+      </div>
+
+      <div class="nav-group-label">Gestao</div>
+      <div class="nav-item" onclick="navigate('rh', this)">
+        <div class="icon-wrap"><i data-lucide="users"></i></div>
+        RH e Tarefas
+      </div>
+      <div class="nav-item" onclick="navigate('alertas', this)">
+        <div class="icon-wrap"><i data-lucide="bell"></i></div>
+        Alertas
+        <span class="nav-badge red">5</span>
+      </div>
+      <div class="nav-item" onclick="navigate('integracao', this)">
+        <div class="icon-wrap"><i data-lucide="wifi"></i></div>
+        Integracao
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar">JP</div>
+      <div class="user-info">
+        <div class="user-name">Joao Pedro</div>
+        <div class="user-role">Produtor Rural</div>
+      </div>
+      <button class="btn-ghost" style="padding:4px;background:none;border:none;color:var(--text3);cursor:pointer;">
+        <i data-lucide="log-out" style="width:14px;height:14px;display:block;"></i>
+      </button>
+    </div>
+  </aside>
+
+  <div id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- TOPBAR -->
+    <header id="topbar">
+      <button id="menu-btn" onclick="toggleSidebar()">
+        <i data-lucide="menu" style="width:20px;height:20px;display:block;"></i>
+      </button>
+      <div id="topbar-title" class="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="offline-badge online" onclick="toggleOffline(this)">
+          <div class="offline-dot"></div>
+          <span id="conn-label">Online</span>
+        </div>
+        <div class="icon-btn" title="Notificacoes">
+          <i data-lucide="bell"></i>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="icon-btn" title="Configuracoes">
+          <i data-lucide="sliders-horizontal"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main id="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div id="view-dashboard" class="view active">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Visao Geral</div>
+            <div class="section-sub">Safra 2024/2025 — Fazenda Santa Clara, 3.200 ha</div>
+          </div>
+          <div class="flex gap10">
+            <button class="btn btn-outline btn-sm"><i data-lucide="download"></i> Relatorio</button>
+            <button class="btn btn-primary btn-sm"><i data-lucide="plus"></i> Novo Lancamento</button>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid g4 mb20">
+          <div class="stat-card">
+            <div class="stat-icon"><i data-lucide="trending-up"></i></div>
+            <div class="stat-label">Receita Safra</div>
+            <div class="stat-value">R$ 4,2M</div>
+            <div class="stat-change up"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i> +12% vs safra anterior</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-icon"><i data-lucide="wheat"></i></div>
+            <div class="stat-label">Producao Total</div>
+            <div class="stat-value">72.400 sc</div>
+            <div class="stat-change up"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i> 22,6 sc/ha</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon"><i data-lucide="map-pin"></i></div>
+            <div class="stat-label">Area Plantada</div>
+            <div class="stat-value">3.200 ha</div>
+            <div class="stat-change"><i data-lucide="minus" style="width:12px;height:12px;"></i> 100% ocupada</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+            <div class="stat-label">Alertas Ativos</div>
+            <div class="stat-value">5</div>
+            <div class="stat-change down"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i> 2 urgentes</div>
+          </div>
+        </div>
+
+        <div class="grid g21 mb16">
+          <!-- Chart financeiro -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Fluxo de Caixa — 2025</div>
+                <div class="card-sub">Receitas x Despesas mensais</div>
+              </div>
+              <div class="tabs" style="margin:0;">
+                <button class="tab-btn active text-xs" style="font-size:11px;padding:4px 10px;">Mensal</button>
+                <button class="tab-btn text-xs" style="font-size:11px;padding:4px 10px;">Trimestral</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chartFluxo"></canvas>
+            </div>
+          </div>
+
+          <!-- Resumo producao -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Status da Safra</div>
+            </div>
+            <div class="flex flex-col gap10">
+              <div>
+                <div class="flex justify-between mb8" style="font-size:12px;">
+                  <span class="text-2">Soja — 1.800 ha</span>
+                  <span class="text-green font-cond" style="font-weight:700;">82%</span>
+                </div>
+                <div class="progress"><div class="progress-bar pb-green" style="width:82%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb8" style="font-size:12px;">
+                  <span class="text-2">Milho 2ª — 1.100 ha</span>
+                  <span class="text-amber font-cond" style="font-weight:700;">45%</span>
+                </div>
+                <div class="progress"><div class="progress-bar pb-amber" style="width:45%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb8" style="font-size:12px;">
+                  <span class="text-2">Algodao — 300 ha</span>
+                  <span class="font-cond" style="font-weight:700;color:var(--blue);">68%</span>
+                </div>
+                <div class="progress"><div class="progress-bar pb-blue" style="width:68%"></div></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="card-title mb12">Clima Atual</div>
+            <div class="flex gap10" style="align-items:flex-start;">
+              <div>
+                <div class="weather-temp">28°</div>
+                <div class="text-sm text-dim mt8">Parcialmente nublado</div>
+                <div class="text-xs text-dim mt8">Morrinhos, GO</div>
+              </div>
+              <div class="flex flex-col gap6 flex1" style="font-size:12px;color:var(--text2);margin-top:6px;">
+                <div class="flex justify-between"><span>Umidade</span><span class="text-bold" style="color:var(--text);">72%</span></div>
+                <div class="flex justify-between"><span>Vento</span><span class="text-bold" style="color:var(--text);">14 km/h NE</span></div>
+                <div class="flex justify-between"><span>Chuva 7d</span><span class="text-bold text-blue">38 mm</span></div>
+                <div class="flex justify-between"><span>Prox chuva</span><span class="text-bold text-amber">Amanha</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela atividades + alertas -->
+        <div class="grid g2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Atividades Recentes</div>
+              <button class="btn btn-ghost btn-sm">Ver todas</button>
+            </div>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+                <div class="tl-content"><div class="tl-title">Aplicacao de herbicida — T04</div><div class="tl-meta">Hoje, 07:30 — Glifosato 3L/ha, 220 ha</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-line"><div class="tl-dot amber"></div><div class="tl-connector"></div></div>
+                <div class="tl-content"><div class="tl-title">Colheita iniciada — Soja T01</div><div class="tl-meta">Ontem, 14:00 — Umidade 13,2%</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div>
+                <div class="tl-content"><div class="tl-title">Recarga Silo 2 — Milho</div><div class="tl-meta">04/04 — 1.200 sacas adicionadas</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-line"><div class="tl-dot gray"></div><div class="tl-connector"></div></div>
+                <div class="tl-content"><div class="tl-title">Manutencao — Colheitadeira John Deere</div><div class="tl-meta">02/04 — Troca de filtros concluida</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-line"><div class="tl-dot red"></div></div>
+                <div class="tl-content"><div class="tl-title">Alerta Pragas — Lagarta-do-cartucho T06</div><div class="tl-meta">01/04 — Nivel de controle atingido</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Alertas Criticos</div>
+              <span class="tag tag-red">5 ativos</span>
+            </div>
+            <div class="flex flex-col gap10">
+              <div class="alert alert-red">
+                <i data-lucide="alert-triangle"></i>
+                <div>
+                  <div class="alert-title">Vencimento de custeio — Banco do Brasil</div>
+                  <div class="alert-text">R$ 280.000 vence em 12/04/2025 (6 dias)</div>
+                </div>
+              </div>
+              <div class="alert alert-amber">
+                <i data-lucide="bell"></i>
+                <div>
+                  <div class="alert-title">Apólice Proagro — Renovacao necessaria</div>
+                  <div class="alert-text">Validade: 30/04/2025 — Cobertura: 3.200 ha</div>
+                </div>
+              </div>
+              <div class="alert alert-amber">
+                <i data-lucide="package"></i>
+                <div>
+                  <div class="alert-title">Estoque baixo — Fungicida Priori Xtra</div>
+                  <div class="alert-text">Restam 12L — Minimo recomendado: 50L</div>
+                </div>
+              </div>
+              <div class="alert alert-red">
+                <i data-lucide="shield"></i>
+                <div>
+                  <div class="alert-title">Vacinacao atrasada — Lote B2</div>
+                  <div class="alert-text">48 animais — Febre Aftosa — Atraso 15 dias</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FINANCEIRO ══ -->
+      <div id="view-financeiro" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Dashboard Financeiro</div>
+            <div class="section-sub">DRE, Fluxo de Caixa e Custo por Hectare</div>
+          </div>
+          <div class="flex gap10">
+            <select class="input" style="width:auto;padding:7px 12px;font-size:12px;">
+              <option>Safra 2024/2025</option>
+              <option>Safra 2023/2024</option>
+              <option>Safra 2022/2023</option>
+            </select>
+            <button class="btn btn-primary btn-sm"><i data-lucide="download"></i> DRE PDF</button>
+          </div>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="stat-card">
+            <div class="stat-icon"><i data-lucide="trending-up"></i></div>
+            <div class="stat-label">Receita Bruta</div>
+            <div class="stat-value">R$ 4,2M</div>
+            <div class="stat-change up"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i> +12%</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon"><i data-lucide="trending-down"></i></div>
+            <div class="stat-label">Custos Totais</div>
+            <div class="stat-value">R$ 2,8M</div>
+            <div class="stat-change down"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i> +8%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i data-lucide="dollar-sign"></i></div>
+            <div class="stat-label">Lucro Liquido</div>
+            <div class="stat-value">R$ 1,4M</div>
+            <div class="stat-change up"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i> +22%</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-icon"><i data-lucide="percent"></i></div>
+            <div class="stat-label">Margem Liquida</div>
+            <div class="stat-value">33,3%</div>
+            <div class="stat-change up"><i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i> vs 28,1%</div>
+          </div>
+        </div>
+
+        <div class="grid g2 mb16">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Custo por Hectare</div><span class="tag tag-amber">Por cultura</span></div>
+            <div class="chart-box"><canvas id="chartCusto"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">DRE Resumido</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Item</th><th>Valor</th><th>%</th></tr></thead>
+                <tbody>
+                  <tr><td>Receita Bruta</td><td class="td-mono text-green">R$ 4.200.000</td><td>100%</td></tr>
+                  <tr><td style="padding-left:24px;color:var(--text3)">(-) Insumos</td><td class="td-mono">R$ 1.120.000</td><td>26,7%</td></tr>
+                  <tr><td style="padding-left:24px;color:var(--text3)">(-) Mão de Obra</td><td class="td-mono">R$ 380.000</td><td>9,0%</td></tr>
+                  <tr><td style="padding-left:24px;color:var(--text3)">(-) Maquinário</td><td class="td-mono">R$ 560.000</td><td>13,3%</td></tr>
+                  <tr><td style="padding-left:24px;color:var(--text3)">(-) Arrendamentos</td><td class="td-mono">R$ 420.000</td><td>10,0%</td></tr>
+                  <tr><td style="padding-left:24px;color:var(--text3)">(-) Outros</td><td class="td-mono">R$ 320.000</td><td>7,6%</td></tr>
+                  <tr style="border-top:2px solid var(--border2);"><td><strong>Lucro Liquido</strong></td><td class="td-mono text-green"><strong>R$ 1.400.000</strong></td><td class="text-green"><strong>33,3%</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Custo por Talhao (R$/ha)</div>
+            <button class="btn btn-outline btn-sm"><i data-lucide="filter"></i> Filtrar</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Talhao</th><th>Cultura</th><th>Area (ha)</th><th>Custo/ha</th><th>Produtividade</th><th>Receita/ha</th><th>Resultado/ha</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>T01</strong></td><td>Soja</td><td>420</td><td class="td-mono">R$ 2.180</td><td class="td-mono">24,1 sc/ha</td><td class="td-mono">R$ 3.133</td><td class="td-mono text-green">+R$ 953</td><td><span class="tag tag-green">Lucro</span></td></tr>
+                <tr><td><strong>T02</strong></td><td>Soja</td><td>380</td><td class="td-mono">R$ 2.310</td><td class="td-mono">21,8 sc/ha</td><td class="td-mono">R$ 2.834</td><td class="td-mono text-green">+R$ 524</td><td><span class="tag tag-green">Lucro</span></td></tr>
+                <tr><td><strong>T03</strong></td><td>Milho 2ª</td><td>350</td><td class="td-mono">R$ 1.840</td><td class="td-mono">105 sc/ha</td><td class="td-mono">R$ 3.150</td><td class="td-mono text-green">+R$ 1.310</td><td><span class="tag tag-green">Lucro</span></td></tr>
+                <tr><td><strong>T04</strong></td><td>Algodao</td><td>300</td><td class="td-mono">R$ 4.200</td><td class="td-mono">220 @/ha</td><td class="td-mono">R$ 5.060</td><td class="td-mono text-green">+R$ 860</td><td><span class="tag tag-green">Lucro</span></td></tr>
+                <tr><td><strong>T05</strong></td><td>Milho 2ª</td><td>280</td><td class="td-mono">R$ 1.980</td><td class="td-mono">88 sc/ha</td><td class="td-mono">R$ 2.640</td><td class="td-mono text-amber">+R$ 660</td><td><span class="tag tag-amber">Margem baixa</span></td></tr>
+                <tr><td><strong>T06</strong></td><td>Soja</td><td>240</td><td class="td-mono">R$ 2.450</td><td class="td-mono">18,2 sc/ha</td><td class="td-mono">R$ 2.366</td><td class="td-mono text-red">-R$ 84</td><td><span class="tag tag-red">Prejuizo</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ARRENDAMENTOS ══ -->
+      <div id="view-arrendamentos" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Gestao de Arrendamentos</div>
+            <div class="section-sub">Contratos, prazos e divisao de lucros</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-contrato')"><i data-lucide="plus"></i> Novo Contrato</button>
+        </div>
+
+        <div class="grid g3 mb16">
+          <div class="stat-card"><div class="stat-label">Area Arrendada</div><div class="stat-value">1.840 ha</div><div class="stat-change text-2">57,5% da area total</div></div>
+          <div class="stat-card amber"><div class="stat-label">Custo Mensal</div><div class="stat-value">R$ 35.000</div><div class="stat-change text-2">R$ 19,02/ha/mes</div></div>
+          <div class="stat-card red"><div class="stat-label">Vencendo em 90 dias</div><div class="stat-value">3 contratos</div><div class="stat-change text-2">1.200 ha em renovacao</div></div>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-header">
+            <div class="card-title">Contratos Ativos</div>
+            <div class="flex gap10">
+              <select class="input" style="width:auto;padding:6px 12px;font-size:12px;"><option>Todos</option><option>Vencendo</option><option>Ativos</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Arrendador</th><th>Area</th><th>Talhoes</th><th>Valor/sc</th><th>Total/ano</th><th>Vencimento</th><th>Status</th><th>Acoes</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Carlos Mendonca</strong><br><span style="font-size:11px;color:var(--text3)">CPF: 123.456.789-00</span></td>
+                  <td class="td-mono">480 ha</td><td>T01, T02</td>
+                  <td class="td-mono">6,5 sc/ha</td><td class="td-mono">R$ 76.050</td>
+                  <td>31/12/2025</td>
+                  <td><span class="tag tag-green">Ativo</span></td>
+                  <td><button class="btn btn-outline btn-xs"><i data-lucide="eye"></i></button></td>
+                </tr>
+                <tr>
+                  <td><strong>Maria Aparecida</strong><br><span style="font-size:11px;color:var(--text3)">CPF: 987.654.321-00</span></td>
+                  <td class="td-mono">320 ha</td><td>T05</td>
+                  <td class="td-mono">7,0 sc/ha</td><td class="td-mono">R$ 54.600</td>
+                  <td>30/06/2025</td>
+                  <td><span class="tag tag-amber">Renovar</span></td>
+                  <td><button class="btn btn-outline btn-xs"><i data-lucide="edit"></i></button></td>
+                </tr>
+                <tr>
+                  <td><strong>Joao Ferreira (Herdeiros)</strong><br><span style="font-size:11px;color:var(--text3)">Espolio</span></td>
+                  <td class="td-mono">640 ha</td><td>T03, T04, T06</td>
+                  <td class="td-mono">Divisao 25%</td><td class="td-mono">R$ 148.000</td>
+                  <td>31/03/2025</td>
+                  <td><span class="tag tag-red">Vencido</span></td>
+                  <td><button class="btn btn-amber btn-xs">Renovar</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Fazenda Bom Jesus</strong><br><span style="font-size:11px;color:var(--text3)">CNPJ: 12.345.678/0001-00</span></td>
+                  <td class="td-mono">400 ha</td><td>T07, T08</td>
+                  <td class="td-mono">5,8 sc/ha</td><td class="td-mono">R$ 56.520</td>
+                  <td>31/12/2026</td>
+                  <td><span class="tag tag-green">Ativo</span></td>
+                  <td><button class="btn btn-outline btn-xs"><i data-lucide="eye"></i></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Calendario de Pagamentos</div><span class="tag tag-amber">Proximo vencimento: 15/04</span></div>
+          <div class="grid g4">
+            <div class="kpi"><div class="kpi-label">Jan/2025</div><div class="kpi-value">R$ 35K <span class="kpi-unit text-green">pago</span></div></div>
+            <div class="kpi"><div class="kpi-label">Fev/2025</div><div class="kpi-value">R$ 35K <span class="kpi-unit text-green">pago</span></div></div>
+            <div class="kpi"><div class="kpi-label">Mar/2025</div><div class="kpi-value">R$ 35K <span class="kpi-unit text-green">pago</span></div></div>
+            <div class="kpi"><div class="kpi-label">Abr/2025</div><div class="kpi-value">R$ 35K <span class="kpi-unit text-amber">pendente</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ LCDPR ══ -->
+      <div id="view-lcdpr" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Livro Caixa Digital do Produtor Rural</div>
+            <div class="section-sub">LCDPR — Receita Federal | Ano-calendario 2025</div>
+          </div>
+          <div class="flex gap10">
+            <button class="btn btn-outline"><i data-lucide="upload-cloud"></i> Importar XML</button>
+            <button class="btn btn-primary"><i data-lucide="download"></i> Gerar Arquivo SPED</button>
+          </div>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="stat-card"><div class="stat-label">Total Receitas</div><div class="stat-value">R$ 4,2M</div></div>
+          <div class="stat-card red"><div class="stat-label">Total Despesas</div><div class="stat-value">R$ 2,8M</div></div>
+          <div class="stat-card"><div class="stat-label">Saldo Acumulado</div><div class="stat-value">R$ 1,4M</div></div>
+          <div class="stat-card amber"><div class="stat-label">Lancamentos</div><div class="stat-value">284</div><div class="stat-change text-2">Ano atual</div></div>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-header">
+            <div class="card-title">Lancamentos Recentes</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-lancamento')"><i data-lucide="plus"></i> Novo Lancamento</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Tipo</th><th>Descricao</th><th>Categoria</th><th>Valor</th><th>Comprovante</th></tr></thead>
+              <tbody>
+                <tr><td>05/04/2025</td><td><span class="tag tag-green">Receita</span></td><td>Venda Soja — Cooperativa Goiana</td><td>Producao Vegetal</td><td class="td-mono text-green">R$ 185.000</td><td><span class="tag tag-blue">NFP-e 004521</span></td></tr>
+                <tr><td>04/04/2025</td><td><span class="tag tag-red">Despesa</span></td><td>Compra Herbicida — Agro Sul</td><td>Insumos Agricolas</td><td class="td-mono text-red">R$ 28.400</td><td><span class="tag tag-blue">NF-e 002190</span></td></tr>
+                <tr><td>03/04/2025</td><td><span class="tag tag-red">Despesa</span></td><td>Arrendamento — Carlos Mendonca</td><td>Arrendamentos</td><td class="td-mono text-red">R$ 35.000</td><td><span class="tag tag-gray">Recibo 042</span></td></tr>
+                <tr><td>02/04/2025</td><td><span class="tag tag-green">Receita</span></td><td>Venda Milho — Bunge</td><td>Producao Vegetal</td><td class="td-mono text-green">R$ 92.400</td><td><span class="tag tag-blue">NFP-e 004522</span></td></tr>
+                <tr><td>01/04/2025</td><td><span class="tag tag-red">Despesa</span></td><td>Combustivel — Posto Agro</td><td>Maquinario</td><td class="td-mono text-red">R$ 8.700</td><td><span class="tag tag-blue">NF-e 001845</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Validacao e Entrega</div></div>
+          <div class="grid g3">
+            <div class="alert alert-green"><i data-lucide="check-circle"></i><div><div class="alert-title">Estrutura validada</div><div class="alert-text">Arquivo LCDPR sem erros de formato</div></div></div>
+            <div class="alert alert-green"><i data-lucide="check-circle"></i><div><div class="alert-title">284 lancamentos importados</div><div class="alert-text">Cobertura: Jan–Mar 2025</div></div></div>
+            <div class="alert alert-amber"><i data-lucide="clock"></i><div><div class="alert-title">Prazo de entrega</div><div class="alert-text">Ate 31/07/2025 — 116 dias restantes</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FISCAL ══ -->
+      <div id="view-fiscal" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Emissao de Documentos Fiscais</div>
+            <div class="section-sub">NFP-e e MDF-e integrados com SEFAZ-GO</div>
+          </div>
+          <div class="flex gap10">
+            <button class="btn btn-primary" onclick="openModal('modal-nfpe')"><i data-lucide="plus"></i> Emitir NFP-e</button>
+            <button class="btn btn-outline"><i data-lucide="truck"></i> Emitir MDF-e</button>
+          </div>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="stat-card"><div class="stat-label">NFP-e Emitidas</div><div class="stat-value">47</div><div class="stat-change text-2">Ano 2025</div></div>
+          <div class="stat-card"><div class="stat-label">MDF-e Emitidos</div><div class="stat-value">23</div><div class="stat-change text-2">Transportes realizados</div></div>
+          <div class="stat-card amber"><div class="stat-label">Valor Total</div><div class="stat-value">R$ 3,8M</div><div class="stat-change text-2">Documentos emitidos</div></div>
+          <div class="stat-card"><div class="stat-label">Status SEFAZ</div><div class="stat-value text-green" style="font-size:18px;">Online</div><div class="stat-change up">Servidor ativo</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Documentos Fiscais Emitidos</div><div class="flex gap10"><select class="input" style="width:auto;padding:6px 12px;font-size:12px;"><option>Todos</option><option>NFP-e</option><option>MDF-e</option></select></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Numero</th><th>Tipo</th><th>Data</th><th>Destinatario</th><th>Produto</th><th>Quantidade</th><th>Valor Total</th><th>Status SEFAZ</th><th></th></tr></thead>
+              <tbody>
+                <tr><td class="td-mono">NFP-e 004523</td><td><span class="tag tag-green">NFP-e</span></td><td>05/04</td><td>Cooperativa Goiana</td><td>Soja Grão</td><td>1.000 sc</td><td class="td-mono text-green">R$ 130.000</td><td><span class="tag tag-green">Autorizada</span></td><td><button class="btn btn-ghost btn-xs"><i data-lucide="download" style="width:12px;height:12px;"></i></button></td></tr>
+                <tr><td class="td-mono">MDF-e 000118</td><td><span class="tag tag-blue">MDF-e</span></td><td>04/04</td><td>Bunge S/A — Jatai</td><td>Milho 2ª</td><td>800 sc</td><td class="td-mono text-green">R$ 24.000</td><td><span class="tag tag-green">Encerrado</span></td><td><button class="btn btn-ghost btn-xs"><i data-lucide="download" style="width:12px;height:12px;"></i></button></td></tr>
+                <tr><td class="td-mono">NFP-e 004522</td><td><span class="tag tag-green">NFP-e</span></td><td>02/04</td><td>Bunge S/A</td><td>Milho 2ª</td><td>3.000 sc</td><td class="td-mono text-green">R$ 90.000</td><td><span class="tag tag-green">Autorizada</span></td><td><button class="btn btn-ghost btn-xs"><i data-lucide="download" style="width:12px;height:12px;"></i></button></td></tr>
+                <tr><td class="td-mono">NFP-e 004521</td><td><span class="tag tag-green">NFP-e</span></td><td>01/04</td><td>Cargill</td><td>Soja Grão</td><td>2.000 sc</td><td class="td-mono text-green">R$ 260.000</td><td><span class="tag tag-amber">Pendente</span></td><td><button class="btn btn-ghost btn-xs"><i data-lucide="download" style="width:12px;height:12px;"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ OPERACIONAL ══ -->
+      <div id="view-operacional" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Modulo Operacional</div>
+            <div class="section-sub">Plantio, colheita, aplicacoes e manejo de pragas</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-atividade')"><i data-lucide="plus"></i> Registrar Atividade</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this,'tab-plantio')">Plantio</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-aplicacoes')">Aplicacoes</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-colheita')">Colheita</button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-pragas')">Pragas e Doencas</button>
+        </div>
+
+        <div id="tab-plantio">
+          <div class="grid g4 mb16">
+            <div class="stat-card"><div class="stat-label">Area Plantada</div><div class="stat-value">3.200 ha</div></div>
+            <div class="stat-card amber"><div class="stat-label">Populacao Media</div><div class="stat-value">340.000</div><div class="stat-change text-2">plantas/ha</div></div>
+            <div class="stat-card"><div class="stat-label">Estande Atual</div><div class="stat-value">96,2%</div></div>
+            <div class="stat-card"><div class="stat-label">Dias Apos Plant.</div><div class="stat-value">72 DAP</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Registro de Plantio por Talhao</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Talhao</th><th>Cultura / Variedade</th><th>Area</th><th>Data Plantio</th><th>Populacao</th><th>Semente (sc)</th><th>Estande</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>T01</strong></td><td>Soja — TMG 7062</td><td>420 ha</td><td>12/10/2024</td><td>340k/ha</td><td>840 sc</td><td class="text-green">97,1%</td><td><span class="tag tag-green">Em colheita</span></td></tr>
+                  <tr><td><strong>T02</strong></td><td>Soja — NS 7010</td><td>380 ha</td><td>14/10/2024</td><td>335k/ha</td><td>760 sc</td><td class="text-green">95,8%</td><td><span class="tag tag-amber">Maturacao</span></td></tr>
+                  <tr><td><strong>T03</strong></td><td>Milho — DKB 390</td><td>350 ha</td><td>25/01/2025</td><td>65k/ha</td><td>60 sc</td><td class="text-green">96,4%</td><td><span class="tag tag-blue">Vegetativo</span></td></tr>
+                  <tr><td><strong>T04</strong></td><td>Algodao — FM 975</td><td>300 ha</td><td>08/11/2024</td><td>80k/ha</td><td>72 sc</td><td class="text-green">94,2%</td><td><span class="tag tag-blue">Frutificando</span></td></tr>
+                  <tr><td><strong>T05</strong></td><td>Milho — P3431H</td><td>280 ha</td><td>28/01/2025</td><td>60k/ha</td><td>48 sc</td><td class="text-amber">91,8%</td><td><span class="tag tag-blue">Vegetativo</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-aplicacoes" style="display:none;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Historico de Aplicacoes</div><button class="btn btn-primary btn-sm"><i data-lucide="plus"></i> Registrar</button></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Data</th><th>Talhao</th><th>Tipo</th><th>Produto</th><th>Dose</th><th>Area</th><th>Volume/ha</th><th>Equipamento</th></tr></thead>
+                <tbody>
+                  <tr><td>05/04/2025</td><td>T04</td><td><span class="tag tag-red">Herbicida</span></td><td>Glifosato 480</td><td>3,0 L/ha</td><td>220 ha</td><td>80 L/ha</td><td>Pulv. Jacto 3030</td></tr>
+                  <tr><td>03/04/2025</td><td>T01, T02</td><td><span class="tag tag-amber">Fungicida</span></td><td>Priori Xtra</td><td>0,5 L/ha</td><td>800 ha</td><td>100 L/ha</td><td>Drone DJI T40</td></tr>
+                  <tr><td>28/03/2025</td><td>T03</td><td><span class="tag tag-blue">Inseticida</span></td><td>Engeo Pleno</td><td>0,3 L/ha</td><td>350 ha</td><td>80 L/ha</td><td>Pulv. Jacto 3030</td></tr>
+                  <tr><td>22/03/2025</td><td>T05</td><td><span class="tag tag-green">Fertilizante</span></td><td>MAP — 13-45-00</td><td>150 kg/ha</td><td>280 ha</td><td>—</td><td>Semeadeira</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-colheita" style="display:none;">
+          <div class="grid g3 mb16">
+            <div class="stat-card"><div class="stat-label">Colhido</div><div class="stat-value">820 ha</div><div class="stat-change text-2">25,6% da area total</div></div>
+            <div class="stat-card amber"><div class="stat-label">Producao Parcial</div><div class="stat-value">19.680 sc</div></div>
+            <div class="stat-card"><div class="stat-label">Produtividade Media</div><div class="stat-value">24,0 sc/ha</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Diario de Colheita</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Data</th><th>Talhao</th><th>Cultura</th><th>Area Colhida</th><th>Prod. (sc/ha)</th><th>Umidade</th><th>Equipamento</th></tr></thead>
+                <tbody>
+                  <tr><td>05/04/2025</td><td>T01</td><td>Soja</td><td>80 ha</td><td class="text-green td-mono">24,8</td><td>12,9%</td><td>JD S790</td></tr>
+                  <tr><td>04/04/2025</td><td>T01</td><td>Soja</td><td>120 ha</td><td class="text-green td-mono">23,9</td><td>13,2%</td><td>JD S790</td></tr>
+                  <tr><td>03/04/2025</td><td>T01</td><td>Soja</td><td>100 ha</td><td class="text-amber td-mono">22,1</td><td>14,1%</td><td>JD S790 + CNH 7240</td></tr>
+                  <tr><td>02/04/2025</td><td>T02</td><td>Soja</td><td>90 ha</td><td class="text-green td-mono">25,2</td><td>12,7%</td><td>CNH 7240</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-pragas" style="display:none;">
+          <div class="grid g2 mb16">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Monitoramento de Pragas</div><span class="tag tag-red">2 alertas</span></div>
+              <div class="flex flex-col gap10">
+                <div class="alert alert-red"><i data-lucide="bug"></i><div><div class="alert-title">Lagarta-do-cartucho — T06</div><div class="alert-text">8 lagartas/m linear — Nivel de controle: 5/m. Aplicacao urgente necessaria.</div></div></div>
+                <div class="alert alert-amber"><i data-lucide="bug"></i><div><div class="alert-title">Percevejos — T02 (Soja)</div><div class="alert-text">2,2 percevejos/pano — Nivel de controle: 2/pano. Monitorar.</div></div></div>
+                <div class="alert alert-green"><i data-lucide="check-circle"></i><div><div class="alert-title">Demais talhoes</div><div class="alert-text">Abaixo do nivel de controle economico</div></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Historico de Monitoramento</div></div>
+              <div class="timeline">
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot red"></div><div class="tl-connector"></div></div><div class="tl-content"><div class="tl-title">T06 — Lagarta-do-cartucho</div><div class="tl-meta">05/04 — 8 lagartas/m — Nivel critico</div></div></div>
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot amber"></div><div class="tl-connector"></div></div><div class="tl-content"><div class="tl-title">T02 — Percevejo-marrom</div><div class="tl-meta">04/04 — 2,2/pano — Atencao</div></div></div>
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot"></div></div><div class="tl-content"><div class="tl-title">T01, T03 — Monitoramento rotina</div><div class="tl-meta">03/04 — Sem pragas em nivel de controle</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ INSUMOS ══ -->
+      <div id="view-insumos" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Gestao de Insumos</div>
+            <div class="section-sub">Sementes, fertilizantes e defensivos</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-insumo')"><i data-lucide="plus"></i> Entrada de Insumo</button>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="stat-card"><div class="stat-label">Itens em Estoque</div><div class="stat-value">42</div></div>
+          <div class="stat-card red"><div class="stat-label">Abaixo do Minimo</div><div class="stat-value">4</div><div class="stat-change down">Reposicao urgente</div></div>
+          <div class="stat-card amber"><div class="stat-label">Valor Total</div><div class="stat-value">R$ 420K</div><div class="stat-change text-2">Estoque atual</div></div>
+          <div class="stat-card"><div class="stat-label">Validade Proxima</div><div class="stat-value">2 itens</div><div class="stat-change text-2">Nos proximos 30 dias</div></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this,'ins-def')">Defensivos</button>
+          <button class="tab-btn" onclick="switchTab(this,'ins-fert')">Fertilizantes</button>
+          <button class="tab-btn" onclick="switchTab(this,'ins-sem')">Sementes</button>
+        </div>
+
+        <div id="ins-def">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Produto</th><th>Tipo</th><th>Unid.</th><th>Estoque</th><th>Minimo</th><th>Validade</th><th>Valor Unit.</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Glifosato 480</strong></td><td>Herbicida</td><td>L</td><td class="td-mono">380</td><td>100</td><td>12/2026</td><td class="td-mono">R$ 14,50</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>Priori Xtra</strong></td><td>Fungicida</td><td>L</td><td class="td-mono text-red">12</td><td>50</td><td>08/2025</td><td class="td-mono">R$ 142,00</td><td><span class="tag tag-red">Repor</span></td></tr>
+                  <tr><td><strong>Engeo Pleno</strong></td><td>Inseticida</td><td>L</td><td class="td-mono">45</td><td>20</td><td>06/2026</td><td class="td-mono">R$ 98,00</td><td><span class="tag tag-amber">Baixo</span></td></tr>
+                  <tr><td><strong>Roundup WG</strong></td><td>Herbicida</td><td>kg</td><td class="td-mono">210</td><td>50</td><td>10/2025</td><td class="td-mono">R$ 32,00</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>Mancozebe</strong></td><td>Fungicida</td><td>kg</td><td class="td-mono text-red">8</td><td>30</td><td>03/2026</td><td class="td-mono">R$ 18,00</td><td><span class="tag tag-red">Repor</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="ins-fert" style="display:none;">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Produto</th><th>Formula</th><th>Unid.</th><th>Estoque (t)</th><th>Minimo</th><th>Valor/t</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>MAP</strong></td><td>13-45-00</td><td>ton</td><td class="td-mono">42</td><td>10</td><td class="td-mono">R$ 2.800</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>KCl</strong></td><td>00-00-60</td><td>ton</td><td class="td-mono">38</td><td>15</td><td class="td-mono">R$ 1.650</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>Ureia</strong></td><td>45-00-00</td><td>ton</td><td class="td-mono text-amber">18</td><td>20</td><td class="td-mono">R$ 1.920</td><td><span class="tag tag-amber">Baixo</span></td></tr>
+                  <tr><td><strong>Superfosfato Simples</strong></td><td>18-00-00</td><td>ton</td><td class="td-mono">65</td><td>10</td><td class="td-mono">R$ 1.100</td><td><span class="tag tag-green">OK</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="ins-sem" style="display:none;">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Cultivar</th><th>Cultura</th><th>Categoria</th><th>Estoque (sc)</th><th>Germinacao</th><th>Validade</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>TMG 7062 IPRO</strong></td><td>Soja</td><td>C1</td><td class="td-mono">120</td><td>92%</td><td>06/2025</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>NS 7010 IPRO</strong></td><td>Soja</td><td>C2</td><td class="td-mono">85</td><td>89%</td><td>06/2025</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>DKB 390 PRO3</strong></td><td>Milho</td><td>S1</td><td class="td-mono text-amber">12</td><td>95%</td><td>12/2025</td><td><span class="tag tag-amber">Baixo</span></td></tr>
+                  <tr><td><strong>FM 975 B2RF</strong></td><td>Algodao</td><td>S1</td><td class="td-mono">28</td><td>88%</td><td>03/2026</td><td><span class="tag tag-green">OK</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ARMAZENAGEM ══ -->
+      <div id="view-armazenagem" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Controle de Armazenagem</div>
+            <div class="section-sub">Silos proprios e terceiros — Quebra tecnica e secagem</div>
+          </div>
+          <button class="btn btn-primary"><i data-lucide="plus"></i> Registrar Movimento</button>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="stat-card"><div class="stat-label">Capacidade Total</div><div class="stat-value">120.000 sc</div></div>
+          <div class="stat-card amber"><div class="stat-label">Volume Atual</div><div class="stat-value">74.200 sc</div><div class="stat-change text-2">61,8% ocupado</div></div>
+          <div class="stat-card red"><div class="stat-label">Quebra Tecnica</div><div class="stat-value">0,42%</div><div class="stat-change text-2">312 sc — Abaixo do limite</div></div>
+          <div class="stat-card"><div class="stat-label">Custo Secagem</div><div class="stat-value">R$ 1,80/sc</div><div class="stat-change text-2">Media ponderada</div></div>
+        </div>
+
+        <div class="grid g12 mb16">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Silos Proprios</div></div>
+            <div class="flex gap16" style="justify-content:center;flex-wrap:wrap;padding:10px 0;">
+              <div class="silo-bar">
+                <div class="silo-container"><div class="silo-fill" style="height:78%;background:linear-gradient(0deg,var(--green-dim),var(--green));"></div></div>
+                <div class="silo-pct text-green">78%</div>
+                <div class="silo-name">Silo 1<br>Soja<br>31.200 sc</div>
+              </div>
+              <div class="silo-bar">
+                <div class="silo-container"><div class="silo-fill" style="height:55%;background:linear-gradient(0deg,var(--amber-dim),var(--amber));"></div></div>
+                <div class="silo-pct text-amber">55%</div>
+                <div class="silo-name">Silo 2<br>Milho<br>16.500 sc</div>
+              </div>
+              <div class="silo-bar">
+                <div class="silo-container"><div class="silo-fill" style="height:42%;background:linear-gradient(0deg,#2E6DAD,var(--blue));"></div></div>
+                <div class="silo-pct" style="color:var(--blue);">42%</div>
+                <div class="silo-name">Silo 3<br>Soja<br>16.800 sc</div>
+              </div>
+              <div class="silo-bar">
+                <div class="silo-container"><div class="silo-fill" style="height:25%;background:linear-gradient(0deg,var(--red-dim),var(--red));"></div></div>
+                <div class="silo-pct text-red">25%</div>
+                <div class="silo-name">Silo 4<br>Vazio<br>5.000 sc</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Armazenagem em Terceiros</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Armazem</th><th>Produto</th><th>Volume</th><th>Quebra</th><th>Custo/mes</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Cooperativa Goiana</strong></td><td>Soja</td><td class="td-mono">4.200 sc</td><td class="td-mono text-amber">0,48%</td><td class="td-mono">R$ 1,20/sc</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>Bunge — Jatai</strong></td><td>Milho</td><td class="td-mono">500 sc</td><td class="td-mono text-green">0,21%</td><td class="td-mono">R$ 0,90/sc</td><td><span class="tag tag-green">OK</span></td></tr>
+                  <tr><td><strong>Cotago</strong></td><td>Soja</td><td class="td-mono">0 sc</td><td>—</td><td class="td-mono">—</td><td><span class="tag tag-gray">Disponivel</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="divider"></div>
+            <div class="card-title mb12" style="font-size:13px;">Controle de Qualidade — Ultima Analise</div>
+            <div class="grid g3">
+              <div class="kpi"><div class="kpi-label">Umidade Soja</div><div class="kpi-value">12,8% <span class="kpi-unit text-green">OK</span></div></div>
+              <div class="kpi"><div class="kpi-label">Umidade Milho</div><div class="kpi-value">14,1% <span class="kpi-unit text-amber">Alta</span></div></div>
+              <div class="kpi"><div class="kpi-label">Impurezas</div><div class="kpi-value">0,8% <span class="kpi-unit text-green">OK</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MAQUINARIO ══ -->
+      <div id="view-maquinario" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Controle de Maquinario</div>
+            <div class="section-sub">Manutencao preventiva, combustivel e horas de uso</div>
+          </div>
+          <button class="btn btn-primary"><i data-lucide="plus"></i> Registrar Manutencao</button>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="stat-card"><div class="stat-label">Maquinas Cadastradas</div><div class="stat-value">14</div></div>
+          <div class="stat-card amber"><div class="stat-label">Manutencao Prevista</div><div class="stat-value">3</div><div class="stat-change text-2">Proximos 15 dias</div></div>
+          <div class="stat-card"><div class="stat-label">Combustivel — Abr</div><div class="stat-value">18.400 L</div></div>
+          <div class="stat-card red"><div class="stat-label">Paradas Nao Previstas</div><div class="stat-value">2</div><div class="stat-change text-2">Mes atual</div></div>
+        </div>
+
+        <div class="grid g2 mb16">
+          <div class="flex flex-col gap10">
+            <div class="machine-card">
+              <div class="machine-icon"><i data-lucide="circle-dashed"></i></div>
+              <div class="flex1">
+                <div class="flex justify-between items-center">
+                  <div><strong>John Deere S790</strong><div class="text-xs text-dim">Colheitadeira — 2022</div></div>
+                  <span class="tag tag-green">Operando</span>
+                </div>
+                <div class="flex gap10 mt8" style="font-size:11.5px;color:var(--text2);">
+                  <span><strong style="color:var(--text);">2.840</strong> h totais</span>
+                  <span><strong style="color:var(--amber);">160h</strong> prox. manut.</span>
+                  <span><strong style="color:var(--text);">28 L/h</strong></span>
+                </div>
+                <div class="progress mt8"><div class="progress-bar pb-green" style="width:82%;"></div></div>
+              </div>
+            </div>
+            <div class="machine-card">
+              <div class="machine-icon"><i data-lucide="circle-dashed"></i></div>
+              <div class="flex1">
+                <div class="flex justify-between items-center">
+                  <div><strong>CNH 7240 Axial</strong><div class="text-xs text-dim">Colheitadeira — 2021</div></div>
+                  <span class="tag tag-amber">Manutencao</span>
+                </div>
+                <div class="flex gap10 mt8" style="font-size:11.5px;color:var(--text2);">
+                  <span><strong style="color:var(--text);">3.120</strong> h totais</span>
+                  <span><strong style="color:var(--red);">VENCIDA</strong></span>
+                  <span><strong style="color:var(--text);">31 L/h</strong></span>
+                </div>
+                <div class="progress mt8"><div class="progress-bar pb-red" style="width:100%;"></div></div>
+              </div>
+            </div>
+            <div class="machine-card">
+              <div class="machine-icon" style="color:var(--amber);"><i data-lucide="zap"></i></div>
+              <div class="flex1">
+                <div class="flex justify-between items-center">
+                  <div><strong>Jacto Uniport 3030</strong><div class="text-xs text-dim">Pulverizador — 2023</div></div>
+                  <span class="tag tag-green">Operando</span>
+                </div>
+                <div class="flex gap10 mt8" style="font-size:11.5px;color:var(--text2);">
+                  <span><strong style="color:var(--text);">640</strong> h totais</span>
+                  <span><strong style="color:var(--green);">360h</strong> prox. manut.</span>
+                  <span><strong style="color:var(--text);">22 L/h</strong></span>
+                </div>
+                <div class="progress mt8"><div class="progress-bar pb-green" style="width:36%;"></div></div>
+              </div>
+            </div>
+            <div class="machine-card">
+              <div class="machine-icon"><i data-lucide="truck"></i></div>
+              <div class="flex1">
+                <div class="flex justify-between items-center">
+                  <div><strong>Scania R450 + Carreta</strong><div class="text-xs text-dim">Transporte — 2020</div></div>
+                  <span class="tag tag-green">Disponivel</span>
+                </div>
+                <div class="flex gap10 mt8" style="font-size:11.5px;color:var(--text2);">
+                  <span><strong style="color:var(--text);">284.000</strong> km</span>
+                  <span><strong style="color:var(--amber);">16k km</strong> prox. manut.</span>
+                  <span><strong style="color:var(--text);">36 L/100km</strong></span>
+                </div>
+                <div class="progress mt8"><div class="progress-bar pb-amber" style="width:68%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Consumo de Combustivel</div></div>
+            <div class="chart-box"><canvas id="chartComb"></canvas></div>
+            <div class="divider"></div>
+            <div class="card-header" style="margin-bottom:10px;"><div class="card-title" style="font-size:13px;">Calendario de Manutencao</div></div>
+            <div class="flex flex-col gap8">
+              <div class="flex justify-between items-center" style="font-size:12.5px;">
+                <span class="text-2">CNH 7240 — Troca oleo diferencial</span>
+                <span class="tag tag-red">ATRASADA</span>
+              </div>
+              <div class="flex justify-between items-center" style="font-size:12.5px;">
+                <span class="text-2">JD S790 — Filtros hidraulicos</span>
+                <span class="tag tag-amber">15/04/2025</span>
+              </div>
+              <div class="flex justify-between items-center" style="font-size:12.5px;">
+                <span class="text-2">Scania R450 — Revisao 300k km</span>
+                <span class="tag tag-amber">28/04/2025</span>
+              </div>
+              <div class="flex justify-between items-center" style="font-size:12.5px;">
+                <span class="text-2">Jacto 3030 — Calibragem bicos</span>
+                <span class="tag tag-gray">20/05/2025</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MAPAS ══ -->
+      <div id="view-mapas" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Georreferenciamento e Talhoes</div>
+            <div class="section-sub">Mapa de calor — Produtividade e solo</div>
+          </div>
+          <div class="flex gap10">
+            <select class="input" style="width:auto;padding:6px 12px;font-size:12px;"><option>Produtividade</option><option>Manchas de Solo</option><option>Aplicacoes</option><option>NDVI</option></select>
+            <button class="btn btn-outline btn-sm"><i data-lucide="layers"></i> Camadas</button>
+          </div>
+        </div>
+
+        <div class="grid g21 mb16">
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div class="field-map" style="min-height:380px;border-radius:var(--radius);border:none;">
+              <svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;width:100%;height:100%;">
+                <!-- Background -->
+                <rect width="600" height="380" fill="#0B1F10"/>
+                <!-- Grid faint -->
+                <g stroke="#1D3422" stroke-width="0.5" opacity="0.5">
+                  <line x1="0" y1="76" x2="600" y2="76"/><line x1="0" y1="152" x2="600" y2="152"/>
+                  <line x1="0" y1="228" x2="600" y2="228"/><line x1="0" y1="304" x2="600" y2="304"/>
+                  <line x1="120" y1="0" x2="120" y2="380"/><line x1="240" y1="0" x2="240" y2="380"/>
+                  <line x1="360" y1="0" x2="360" y2="380"/><line x1="480" y1="0" x2="480" y2="380"/>
+                </g>
+                <!-- Talhao T01 - alta produtividade -->
+                <polygon points="40,30 220,30 210,160 30,155" fill="#1B6B3A" opacity="0.9" stroke="#3DB85A" stroke-width="1.5"/>
+                <text x="120" y="100" text-anchor="middle" fill="#fff" font-size="13" font-family="Barlow Condensed,sans-serif" font-weight="700">T01</text>
+                <text x="120" y="116" text-anchor="middle" fill="#3DB85A" font-size="10" font-family="Barlow,sans-serif">24,1 sc/ha</text>
+                <!-- Talhao T02 -->
+                <polygon points="230,25 400,20 395,165 225,168" fill="#15593A" opacity="0.9" stroke="#3DB85A" stroke-width="1.5"/>
+                <text x="312" y="96" text-anchor="middle" fill="#fff" font-size="13" font-family="Barlow Condensed,sans-serif" font-weight="700">T02</text>
+                <text x="312" y="112" text-anchor="middle" fill="#3DB85A" font-size="10" font-family="Barlow,sans-serif">21,8 sc/ha</text>
+                <!-- Talhao T03 - milho -->
+                <polygon points="410,18 570,22 565,190 405,185" fill="#8B6914" opacity="0.85" stroke="#D4900A" stroke-width="1.5"/>
+                <text x="487" y="104" text-anchor="middle" fill="#fff" font-size="13" font-family="Barlow Condensed,sans-serif" font-weight="700">T03</text>
+                <text x="487" y="120" text-anchor="middle" fill="#D4900A" font-size="10" font-family="Barlow,sans-serif">105 sc/ha</text>
+                <!-- Talhao T04 - algodao -->
+                <polygon points="35,168 215,172 208,290 28,285" fill="#1A4A6B" opacity="0.85" stroke="#4A90D9" stroke-width="1.5"/>
+                <text x="118" y="232" text-anchor="middle" fill="#fff" font-size="13" font-family="Barlow Condensed,sans-serif" font-weight="700">T04</text>
+                <text x="118" y="248" text-anchor="middle" fill="#4A90D9" font-size="10" font-family="Barlow,sans-serif">Algodao</text>
+                <!-- Talhao T05 -->
+                <polygon points="224,175 400,172 395,295 220,298" fill="#8B6914" opacity="0.75" stroke="#D4900A" stroke-width="1.5"/>
+                <text x="308" y="238" text-anchor="middle" fill="#fff" font-size="13" font-family="Barlow Condensed,sans-serif" font-weight="700">T05</text>
+                <text x="308" y="254" text-anchor="middle" fill="#D4900A" font-size="10" font-family="Barlow,sans-serif">88 sc/ha</text>
+                <!-- Talhao T06 - baixa prod -->
+                <polygon points="408,192 568,196 562,305 403,300" fill="#4B1A1A" opacity="0.85" stroke="#E05252" stroke-width="1.5"/>
+                <text x="485" y="248" text-anchor="middle" fill="#fff" font-size="13" font-family="Barlow Condensed,sans-serif" font-weight="700">T06</text>
+                <text x="485" y="264" text-anchor="middle" fill="#E05252" font-size="10" font-family="Barlow,sans-serif">18,2 sc/ha</text>
+                <!-- Divisores / rios -->
+                <path d="M0,320 Q100,310 200,325 Q300,340 400,315 Q500,300 600,320" stroke="#1A4A6B" stroke-width="2" fill="none" opacity="0.5"/>
+                <!-- Estradas -->
+                <line x1="0" y1="310" x2="600" y2="310" stroke="#264832" stroke-width="4"/>
+                <text x="300" y="350" text-anchor="middle" fill="#4A6B4E" font-size="9" font-family="Barlow Condensed,sans-serif">Estrada Municipal</text>
+                <!-- Legenda calor -->
+                <defs>
+                  <linearGradient id="heatLg" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#E05252"/>
+                    <stop offset="50%" stop-color="#D4900A"/>
+                    <stop offset="100%" stop-color="#3DB85A"/>
+                  </linearGradient>
+                </defs>
+                <rect x="20" y="332" width="100" height="6" fill="url(#heatLg)" rx="3"/>
+                <text x="20" y="328" fill="#4A6B4E" font-size="8" font-family="Barlow,sans-serif">Baixa</text>
+                <text x="115" y="328" fill="#4A6B4E" font-size="8" font-family="Barlow,sans-serif">Alta</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap12">
+            <div class="card card-sm">
+              <div class="card-title mb12">Resumo por Talhao</div>
+              <div class="flex flex-col gap8">
+                <div class="flex justify-between items-center"><span class="font-cond" style="font-weight:700;color:var(--text);">T01 — 420 ha</span><div class="flex gap6"><span class="tag tag-green">Soja</span><span class="tag tag-green">24,1 sc</span></div></div>
+                <div class="flex justify-between items-center"><span class="font-cond" style="font-weight:700;color:var(--text);">T02 — 380 ha</span><div class="flex gap6"><span class="tag tag-green">Soja</span><span class="tag tag-green">21,8 sc</span></div></div>
+                <div class="flex justify-between items-center"><span class="font-cond" style="font-weight:700;color:var(--text);">T03 — 350 ha</span><div class="flex gap6"><span class="tag tag-amber">Milho</span><span class="tag tag-amber">105 sc</span></div></div>
+                <div class="flex justify-between items-center"><span class="font-cond" style="font-weight:700;color:var(--text);">T04 — 300 ha</span><div class="flex gap6"><span class="tag tag-blue">Algodao</span><span class="tag tag-blue">220 @</span></div></div>
+                <div class="flex justify-between items-center"><span class="font-cond" style="font-weight:700;color:var(--text);">T05 — 280 ha</span><div class="flex gap6"><span class="tag tag-amber">Milho</span><span class="tag tag-amber">88 sc</span></div></div>
+                <div class="flex justify-between items-center"><span class="font-cond" style="font-weight:700;color:var(--text);">T06 — 240 ha</span><div class="flex gap6"><span class="tag tag-red">Soja</span><span class="tag tag-red">18,2 sc</span></div></div>
+              </div>
+            </div>
+            <div class="card card-sm">
+              <div class="card-title mb12">Analise de Solo — Ultimo Ciclo</div>
+              <div class="flex flex-col gap6" style="font-size:12.5px;">
+                <div class="flex justify-between"><span class="text-dim">pH medio</span><span class="text-bold" style="color:var(--text);">6,2</span></div>
+                <div class="flex justify-between"><span class="text-dim">Materia Organica</span><span class="text-bold" style="color:var(--text);">3,4%</span></div>
+                <div class="flex justify-between"><span class="text-dim">CTC</span><span class="text-bold" style="color:var(--text);">12,8 cmolc/dm³</span></div>
+                <div class="flex justify-between"><span class="text-dim">Sat. Bases</span><span class="text-bold text-green">68%</span></div>
+                <div class="flex justify-between"><span class="text-dim">Al. trocavel</span><span class="text-bold text-green">0,2</span></div>
+              </div>
+            </div>
+            <div class="card card-sm">
+              <div class="card-title mb12">Estacao Meteorologica — T03</div>
+              <div class="flex flex-col gap6" style="font-size:12.5px;">
+                <div class="flex justify-between"><span class="text-dim">Temp. Solo 15cm</span><span class="text-bold" style="color:var(--text);">24°C</span></div>
+                <div class="flex justify-between"><span class="text-dim">Umidade Solo</span><span class="text-bold" style="color:var(--text);">38%</span></div>
+                <div class="flex justify-between"><span class="text-dim">Chuva 30d</span><span class="text-bold text-blue">142 mm</span></div>
+                <div class="flex justify-between"><span class="text-dim">Sensor</span><span class="tag tag-green" style="font-size:9px;">Conectado</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PECUARIA ══ -->
+      <div id="view-pecuaria" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Gestao de Pecuaria</div>
+            <div class="section-sub">Vacinacao, GMD e genealogia do rebanho</div>
+          </div>
+          <button class="btn btn-primary"><i data-lucide="plus"></i> Registrar Animal</button>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="animal-stat"><div class="animal-stat-num">248</div><div class="animal-stat-label">Total Animais</div></div>
+          <div class="animal-stat"><div class="animal-stat-num" style="color:var(--green);">1,24</div><div class="animal-stat-label">GMD medio (kg/dia)</div></div>
+          <div class="animal-stat"><div class="animal-stat-num" style="color:var(--amber);">32</div><div class="animal-stat-label">Vacinas Pendentes</div></div>
+          <div class="animal-stat"><div class="animal-stat-num" style="color:var(--blue);">8</div><div class="animal-stat-label">Partos previstos</div></div>
+        </div>
+
+        <div class="grid g2 mb16">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Rebanho por Categoria</div></div>
+            <div class="chart-box"><canvas id="chartRebanho"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Protocolo de Vacinacao</div><button class="btn btn-primary btn-sm"><i data-lucide="syringe"></i> Registrar</button></div>
+            <div class="flex flex-col gap10">
+              <div class="alert alert-red"><i data-lucide="alert-triangle"></i><div><div class="alert-title">Febre Aftosa — Lote B2</div><div class="alert-text">48 animais — 15 dias de atraso. Aplicar imediatamente.</div></div></div>
+              <div class="alert alert-amber"><i data-lucide="clock"></i><div><div class="alert-title">Brucelose — Femeas 8-24 meses</div><div class="alert-text">22 femeas — Prevista para 20/04/2025</div></div></div>
+              <div class="alert alert-green"><i data-lucide="check-circle"></i><div><div class="alert-title">Carbunculo Sintomatico — Todos lotes</div><div class="alert-text">Vacinacao concluida em 15/03/2025</div></div></div>
+              <div class="alert alert-green"><i data-lucide="check-circle"></i><div><div class="alert-title">Raiva Bovina — Todos lotes</div><div class="alert-text">Vacinacao concluida em 01/03/2025</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Registro Individual — Lote A1</div><div class="flex gap10"><input type="search" class="input" placeholder="Buscar brinco..." style="width:180px;padding:6px 12px;font-size:12px;"></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Brinco</th><th>Categoria</th><th>Raca</th><th>Nasc.</th><th>Peso Atual</th><th>GMD</th><th>Pai</th><th>Situacao</th></tr></thead>
+              <tbody>
+                <tr><td class="td-mono">BR 00421</td><td>Novilha</td><td>Nelore PO</td><td>12/08/2023</td><td class="td-mono">380 kg</td><td class="text-green td-mono">1,35</td><td>Touro BR001</td><td><span class="tag tag-green">Saudavel</span></td></tr>
+                <tr><td class="td-mono">BR 00422</td><td>Boi</td><td>Angus x Nelore</td><td>05/06/2023</td><td class="td-mono">428 kg</td><td class="text-green td-mono">1,48</td><td>Touro BR002</td><td><span class="tag tag-green">Saudavel</span></td></tr>
+                <tr><td class="td-mono">BR 00423</td><td>Vaca</td><td>Nelore PO</td><td>22/03/2021</td><td class="td-mono">512 kg</td><td class="text-amber td-mono">0,92</td><td>—</td><td><span class="tag tag-amber">Gestante</span></td></tr>
+                <tr><td class="td-mono">BR 00425</td><td>Boi</td><td>Angus x Nelore</td><td>18/09/2023</td><td class="td-mono">395 kg</td><td class="text-red td-mono">0,78</td><td>Touro BR001</td><td><span class="tag tag-amber">Monitorar</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ RASTREABILIDADE ══ -->
+      <div id="view-rastreabilidade" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Rastreabilidade e Conformidade</div>
+            <div class="section-sub">Historico completo da producao para certificacoes e auditorias</div>
+          </div>
+          <div class="flex gap10">
+            <button class="btn btn-outline"><i data-lucide="search"></i> Rastrear Lote</button>
+            <button class="btn btn-primary"><i data-lucide="shield-check"></i> Gerar Relatorio</button>
+          </div>
+        </div>
+
+        <div class="grid g3 mb16">
+          <div class="stat-card"><div class="stat-label">Certificacoes Ativas</div><div class="stat-value">3</div><div class="stat-change text-2">RTRS, SOJA PLUS, Anbima</div></div>
+          <div class="stat-card amber"><div class="stat-label">Documentos Gerados</div><div class="stat-value">142</div><div class="stat-change text-2">Rastreabilidade total</div></div>
+          <div class="stat-card"><div class="stat-label">Ultima Auditoria</div><div class="stat-value">Mar/2025</div><div class="stat-change up">Sem nao-conformidades</div></div>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-header"><div class="card-title">Rastreabilidade do Lote</div><span class="tag tag-blue">LOT-20250401-SJ01</span></div>
+          <div class="grid g2">
+            <div>
+              <div class="timeline">
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div><div class="tl-content"><div class="tl-title">Semente — TMG 7062 IPRO</div><div class="tl-meta">Lote semente: SEM2024-001 — MAPA certificado<br>Data plantio: 12/10/2024 — Talhao T01</div></div></div>
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div><div class="tl-content"><div class="tl-title">Aplicacoes realizadas — 4 operacoes</div><div class="tl-meta">Herbicida: Glifosato | Fungicida: Priori Xtra x2 | Inseticida: Engeo<br>Carencias respeitadas — Receituario agronomico emitido</div></div></div>
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot amber"></div><div class="tl-connector"></div></div><div class="tl-content"><div class="tl-title">Colheita — JD S790</div><div class="tl-meta">05/04/2025 — 1.000 sacas — Umidade 12,9%<br>Operador: Marcos Antonio — HAB 2024-0089</div></div></div>
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot"></div><div class="tl-connector"></div></div><div class="tl-content"><div class="tl-title">Armazenagem — Silo 1</div><div class="tl-meta">05/04/2025 — Cooperativa Goiana<br>Temperatura: 20°C | Umidade: 12,8%</div></div></div>
+                <div class="tl-item"><div class="tl-line"><div class="tl-dot green"></div></div><div class="tl-content"><div class="tl-title">Venda — Cooperativa Goiana</div><div class="tl-meta">05/04/2025 — NFP-e 004523 emitida<br>Destino: Porto de Santos — Exportacao</div></div></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap10">
+              <div class="kpi"><div class="kpi-label">Talhao de Origem</div><div class="kpi-value">T01</div><div class="kpi-unit">420 ha — Fazenda Santa Clara</div></div>
+              <div class="kpi"><div class="kpi-label">Volume do Lote</div><div class="kpi-value">1.000 sc</div><div class="kpi-unit">60.000 kg</div></div>
+              <div class="kpi"><div class="kpi-label">Comprometimento</div><div class="kpi-value text-green">100%</div><div class="kpi-unit">Certificado RTRS</div></div>
+              <div class="alert alert-green" style="margin-bottom:0;"><i data-lucide="shield-check"></i><div><div class="alert-title">Lote Rastreado e Certificado</div><div class="alert-text">Pronto para exportacao. Sem nao-conformidades.</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ RH ══ -->
+      <div id="view-rh" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Gestao de RH e Tarefas</div>
+            <div class="section-sub">Escala, EPIs e atividades diarias</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-rh')"><i data-lucide="user-plus"></i> Novo Funcionario</button>
+        </div>
+
+        <div class="grid g4 mb16">
+          <div class="stat-card"><div class="stat-label">Funcionarios</div><div class="stat-value">22</div><div class="stat-change text-2">18 fixos + 4 temporarios</div></div>
+          <div class="stat-card amber"><div class="stat-label">Tarefas Hoje</div><div class="stat-value">14</div><div class="stat-change text-2">8 concluidas</div></div>
+          <div class="stat-card red"><div class="stat-label">EPIs Vencidos</div><div class="stat-value">3</div><div class="stat-change text-2">Renovar urgente</div></div>
+          <div class="stat-card"><div class="stat-label">Horas Trabalhadas</div><div class="stat-value">1.840h</div><div class="stat-change text-2">Abril/2025</div></div>
+        </div>
+
+        <div class="grid g2 mb16">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Equipe — Escala Hoje</div><span class="text-xs text-dim">06/04/2025</span></div>
+            <div class="flex flex-col gap8">
+              <div class="worker-card"><div class="worker-avatar">MA</div><div class="flex1"><div class="flex justify-between"><strong>Marcos Antonio</strong><span class="tag tag-green">Operando</span></div><div class="text-xs text-dim mt8">Operador Colheitadeira — T01 — Turno 06h-14h</div></div></div>
+              <div class="worker-card"><div class="worker-avatar">JR</div><div class="flex1"><div class="flex justify-between"><strong>Jose Ribeiro</strong><span class="tag tag-green">Operando</span></div><div class="text-xs text-dim mt8">Operador Pulverizador — T04 — Turno 06h-14h</div></div></div>
+              <div class="worker-card"><div class="worker-avatar">AS</div><div class="flex1"><div class="flex justify-between"><strong>Antonio Silva</strong><span class="tag tag-amber">Folga</span></div><div class="text-xs text-dim mt8">Motorista Scania — Folga prevista</div></div></div>
+              <div class="worker-card"><div class="worker-avatar">FL</div><div class="flex1"><div class="flex justify-between"><strong>Fatima Lima</strong><span class="tag tag-green">Operando</span></div><div class="text-xs text-dim mt8">Pecuarista — Lotes A1 e B2 — Turno 06h-14h</div></div></div>
+              <div class="worker-card"><div class="worker-avatar">PS</div><div class="flex1"><div class="flex justify-between"><strong>Pedro Santos</strong><span class="tag tag-blue">Manutencao</span></div><div class="text-xs text-dim mt8">Mecanico — CNH 7240 — Dia inteiro</div></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Tarefas do Dia</div><button class="btn btn-primary btn-sm"><i data-lucide="plus"></i> Atribuir</button></div>
+            <div class="flex flex-col gap8">
+              <div class="flex items-center gap10" style="padding:8px 0;border-bottom:1px solid var(--border);">
+                <input type="checkbox" checked style="accent-color:var(--green);width:14px;height:14px;">
+                <div class="flex1"><div style="font-size:13px;color:var(--text2);text-decoration:line-through;">Aplicacao herbicida T04 — Marcos A.</div></div>
+                <span class="tag tag-green">Feito</span>
+              </div>
+              <div class="flex items-center gap10" style="padding:8px 0;border-bottom:1px solid var(--border);">
+                <input type="checkbox" checked style="accent-color:var(--green);width:14px;height:14px;">
+                <div class="flex1"><div style="font-size:13px;color:var(--text2);text-decoration:line-through;">Colheita soja T01 — Turno manha</div></div>
+                <span class="tag tag-green">Feito</span>
+              </div>
+              <div class="flex items-center gap10" style="padding:8px 0;border-bottom:1px solid var(--border);">
+                <input type="checkbox" style="accent-color:var(--green);width:14px;height:14px;">
+                <div class="flex1"><div style="font-size:13px;">Vacinacao Lote B2 — Febre aftosa</div><div class="text-xs text-dim">Fatima Lima — Urgente</div></div>
+                <span class="tag tag-red">Urgente</span>
+              </div>
+              <div class="flex items-center gap10" style="padding:8px 0;border-bottom:1px solid var(--border);">
+                <input type="checkbox" style="accent-color:var(--green);width:14px;height:14px;">
+                <div class="flex1"><div style="font-size:13px;">Manutencao CNH 7240 — Oleo dif.</div><div class="text-xs text-dim">Pedro Santos — Peca aguardando</div></div>
+                <span class="tag tag-amber">Em andamento</span>
+              </div>
+              <div class="flex items-center gap10" style="padding:8px 0;">
+                <input type="checkbox" style="accent-color:var(--green);width:14px;height:14px;">
+                <div class="flex1"><div style="font-size:13px;">Monitoramento pragas T06</div><div class="text-xs text-dim">Equipe volante — 14h</div></div>
+                <span class="tag tag-gray">Pendente</span>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="card-title mb12" style="font-size:13px;">EPI — Status da Equipe</div>
+            <div class="flex flex-col gap6" style="font-size:12.5px;">
+              <div class="flex justify-between"><span class="text-dim">Luvas nitrila (M/G)</span><span class="text-green">OK — 48 pares</span></div>
+              <div class="flex justify-between"><span class="text-dim">Mascara PFF2</span><span class="text-amber">Baixo — 12 un</span></div>
+              <div class="flex justify-between"><span class="text-dim">Oculos protecao</span><span class="text-red">Vencido — 4 un</span></div>
+              <div class="flex justify-between"><span class="text-dim">Macacao impermeavel</span><span class="text-red">Vencido — 2 un</span></div>
+              <div class="flex justify-between"><span class="text-dim">Botina bico aco</span><span class="text-green">OK — 22 pares</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ALERTAS ══ -->
+      <div id="view-alertas" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Central de Alertas</div>
+            <div class="section-sub">Credito rural, seguros e vencimentos</div>
+          </div>
+          <button class="btn btn-outline btn-sm"><i data-lucide="check-check"></i> Marcar todos como lidos</button>
+        </div>
+
+        <div class="grid g3 mb16">
+          <div class="stat-card red"><div class="stat-label">Criticos</div><div class="stat-value">2</div></div>
+          <div class="stat-card amber"><div class="stat-label">Atencao</div><div class="stat-value">3</div></div>
+          <div class="stat-card"><div class="stat-label">Informativos</div><div class="stat-value">8</div></div>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-header"><div class="card-title">Alertas de Credito Rural</div></div>
+          <div class="flex flex-col gap10">
+            <div class="alert alert-red"><i data-lucide="alert-circle"></i><div class="flex1"><div class="alert-title">CRITICO — Vencimento custeio Banco do Brasil</div><div class="alert-text">Contrato: 456789-1 | Valor: R$ 280.000 | Vencimento: 12/04/2025 (6 dias)<br>Safra 24/25 — Soja — Taxa Selic + 0,5%</div></div><button class="btn btn-outline btn-xs" style="flex-shrink:0;">Detalhes</button></div>
+            <div class="alert alert-amber"><i data-lucide="alert-triangle"></i><div class="flex1"><div class="alert-title">Vencimento custeio Sicredi</div><div class="alert-text">Contrato: SC-234567 | Valor: R$ 150.000 | Vencimento: 30/04/2025 (24 dias)<br>Milho 2a safra — Taxa prefixada 8,2% a.a.</div></div><button class="btn btn-outline btn-xs" style="flex-shrink:0;">Detalhes</button></div>
+            <div class="alert alert-amber"><i data-lucide="info"></i><div class="flex1"><div class="alert-title">Renovacao FCO Rural — Banco do Brasil</div><div class="alert-text">Habilitacao para safra 25/26 disponivel. Limite estimado: R$ 800.000<br>Prazo habilitacao: 30/06/2025</div></div><button class="btn btn-primary btn-xs" style="flex-shrink:0;">Solicitar</button></div>
+          </div>
+        </div>
+
+        <div class="card mb16">
+          <div class="card-header"><div class="card-title">Alertas de Seguro Rural</div></div>
+          <div class="flex flex-col gap10">
+            <div class="alert alert-red"><i data-lucide="shield-alert"></i><div class="flex1"><div class="alert-title">CRITICO — Apolice Proagro vencendo</div><div class="alert-text">Apolice: PRG-2024-000789 | Cobertura: 3.200 ha | Validade: 30/04/2025<br>Premio pago: R$ 48.000 | Renovar antes do plantio 2a safra</div></div><button class="btn btn-amber btn-xs" style="flex-shrink:0;">Renovar</button></div>
+            <div class="alert alert-green"><i data-lucide="shield-check"></i><div class="flex1"><div class="alert-title">Seguro Pecuario — Vigente</div><div class="alert-text">Apolice: PEC-2025-000124 | Cobertura: 248 animais | Validade: 31/12/2025<br>Valor segurado: R$ 1.240.000</div></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Cotacoes de Mercado</div><span class="tag tag-blue">Tempo real — CBOT/B3</span></div>
+          <div class="grid g3">
+            <div class="kpi"><div class="kpi-label">Soja — CBOT</div><div class="kpi-value">1.248 <span class="kpi-unit">ct/bu</span></div><div style="font-size:11px;color:var(--green);">+0,8% hoje</div></div>
+            <div class="kpi"><div class="kpi-label">Milho — CBOT</div><div class="kpi-value">484 <span class="kpi-unit">ct/bu</span></div><div style="font-size:11px;color:var(--red);">-0,4% hoje</div></div>
+            <div class="kpi"><div class="kpi-label">Soja — B3 (SC)</div><div class="kpi-value">R$ 130 <span class="kpi-unit">/sc</span></div><div style="font-size:11px;color:var(--green);">+R$ 1,20</div></div>
+            <div class="kpi"><div class="kpi-label">Milho — B3 (SC)</div><div class="kpi-value">R$ 30 <span class="kpi-unit">/sc</span></div><div style="font-size:11px;color:var(--amber);">Estavel</div></div>
+            <div class="kpi"><div class="kpi-label">Dolar comercial</div><div class="kpi-value">R$ 5,18</div><div style="font-size:11px;color:var(--red);">-0,3%</div></div>
+            <div class="kpi"><div class="kpi-label">Algodao — NY</div><div class="kpi-value">82,4 <span class="kpi-unit">ct/lb</span></div><div style="font-size:11px;color:var(--green);">+1,2%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ INTEGRACAO ══ -->
+      <div id="view-integracao" class="view">
+        <div class="section-hd">
+          <div>
+            <div class="section-title">Integracao de Dados</div>
+            <div class="section-sub">Sensores, estacoes meteorologicas e bolsas</div>
+          </div>
+          <div class="offline-badge online" style="cursor:default;">
+            <div class="offline-dot"></div>
+            Modo Online — Sincronizado
+          </div>
+        </div>
+
+        <div class="grid g2 mb16">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Conexoes Ativas</div></div>
+            <div class="integration-item"><div class="integ-dot on"></div><div class="flex1"><div class="integ-name">Estacao Meteo — Davis VP2</div><div class="text-xs text-dim">T03 — Ultimo dado: ha 2 min</div></div><div class="text-right"><div class="integ-val">28°C</div><div class="integ-unit">72% umid</div></div></div>
+            <div class="integration-item"><div class="integ-dot on"></div><div class="flex1"><div class="integ-name">Sensor Solo — Decagon 5TM</div><div class="text-xs text-dim">T01, T03 — Profundidade 30cm</div></div><div class="text-right"><div class="integ-val">38%</div><div class="integ-unit">umidade solo</div></div></div>
+            <div class="integration-item"><div class="integ-dot on"></div><div class="flex1"><div class="integ-name">CBOT — Chicago Board of Trade</div><div class="text-xs text-dim">Soja, Milho, Algodao — Tempo real</div></div><div class="text-right"><div class="integ-val">Online</div><div class="integ-unit">Delay 15min</div></div></div>
+            <div class="integration-item"><div class="integ-dot on"></div><div class="flex1"><div class="integ-name">B3 — Bolsa Brasil</div><div class="text-xs text-dim">Contratos futuros agricolas</div></div><div class="text-right"><div class="integ-val">Online</div><div class="integ-unit">Tempo real</div></div></div>
+            <div class="integration-item"><div class="integ-dot warn"></div><div class="flex1"><div class="integ-name">SEFAZ-GO — NFP-e / MDF-e</div><div class="text-xs text-dim">Autorizacao de documentos fiscais</div></div><div class="text-right"><div class="integ-val text-amber">Lento</div><div class="integ-unit">Resp. 4.2s</div></div></div>
+            <div class="integration-item"><div class="integ-dot off"></div><div class="flex1"><div class="integ-name">Drone DJI T40 — API</div><div class="text-xs text-dim">Telemetria e prescricao de voo</div></div><div class="text-right"><div class="integ-val text-dim">Offline</div><div class="integ-unit">Desconectado</div></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Modo Offline</div></div>
+            <div class="alert alert-green mb12"><i data-lucide="wifi"></i><div><div class="alert-title">Dados sincronizados</div><div class="alert-text">Ultima sincronizacao: 06/04/2025 08:14. Todos os modulos disponíveis offline.</div></div></div>
+            <div class="flex flex-col gap8" style="font-size:12.5px;">
+              <div class="flex justify-between"><span class="text-dim">Dados armazenados localmente</span><span class="text-bold text-green">284 registros</span></div>
+              <div class="flex justify-between"><span class="text-dim">Pendentes de envio</span><span class="text-bold text-amber">0 registros</span></div>
+              <div class="flex justify-between"><span class="text-dim">Tamanho do cache</span><span class="text-bold" style="color:var(--text);">48 MB</span></div>
+              <div class="flex justify-between"><span class="text-dim">Modulos offline</span><span class="text-bold text-green">Todos ativos</span></div>
+            </div>
+            <div class="divider"></div>
+            <div class="card-title mb12" style="font-size:13px;">Dados Meteorologicos — Historico</div>
+            <div class="chart-box"><canvas id="chartMeteo"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-contrato" class="modal-overlay" onclick="closeModalOutside(event,'modal-contrato')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Novo Contrato de Arrendamento</div><button class="modal-close" onclick="closeModal('modal-contrato')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid fg2">
+        <div class="input-group"><label class="input-label">Nome do Arrendador</label><input type="text" class="input" placeholder="Nome completo"></div>
+        <div class="input-group"><label class="input-label">CPF / CNPJ</label><input type="text" class="input" placeholder="000.000.000-00"></div>
+        <div class="input-group"><label class="input-label">Area (ha)</label><input type="number" class="input" placeholder="0"></div>
+        <div class="input-group"><label class="input-label">Talhoes</label><input type="text" class="input" placeholder="T01, T02..."></div>
+        <div class="input-group"><label class="input-label">Tipo de Pagamento</label><select class="input"><option>Sacas por hectare</option><option>Divisao de lucros (%)</option><option>Valor fixo (R$)</option></select></div>
+        <div class="input-group"><label class="input-label">Valor / Percentual</label><input type="text" class="input" placeholder="6,5 sc/ha ou 25%"></div>
+        <div class="input-group"><label class="input-label">Inicio do Contrato</label><input type="date" class="input"></div>
+        <div class="input-group"><label class="input-label">Vencimento</label><input type="date" class="input"></div>
+      </div>
+      <div class="input-group"><label class="input-label">Observacoes</label><textarea class="input" placeholder="Clausulas especiais..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-contrato')">Cancelar</button><button class="btn btn-primary"><i data-lucide="save"></i> Salvar Contrato</button></div>
+  </div>
+</div>
+
+<div id="modal-lancamento" class="modal-overlay" onclick="closeModalOutside(event,'modal-lancamento')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Novo Lancamento — LCDPR</div><button class="modal-close" onclick="closeModal('modal-lancamento')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid fg2">
+        <div class="input-group"><label class="input-label">Tipo</label><select class="input"><option>Receita</option><option>Despesa</option></select></div>
+        <div class="input-group"><label class="input-label">Data</label><input type="date" class="input"></div>
+        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Descricao</label><input type="text" class="input" placeholder="Descricao do lancamento"></div>
+        <div class="input-group"><label class="input-label">Categoria</label><select class="input"><option>Producao Vegetal</option><option>Insumos Agricolas</option><option>Maquinario</option><option>Arrendamentos</option><option>Mao de Obra</option><option>Outros</option></select></div>
+        <div class="input-group"><label class="input-label">Valor (R$)</label><input type="number" class="input" placeholder="0,00"></div>
+        <div class="input-group"><label class="input-label">Numero do Documento</label><input type="text" class="input" placeholder="NF-e, Recibo..."></div>
+        <div class="input-group"><label class="input-label">Talhao (opcional)</label><select class="input"><option>— Nao se aplica —</option><option>T01</option><option>T02</option><option>T03</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-lancamento')">Cancelar</button><button class="btn btn-primary"><i data-lucide="save"></i> Salvar</button></div>
+  </div>
+</div>
+
+<div id="modal-nfpe" class="modal-overlay" onclick="closeModalOutside(event,'modal-nfpe')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Emitir NFP-e</div><button class="modal-close" onclick="closeModal('modal-nfpe')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid fg2">
+        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Destinatario</label><input type="text" class="input" placeholder="Razao social ou nome"></div>
+        <div class="input-group"><label class="input-label">CNPJ / CPF</label><input type="text" class="input" placeholder="00.000.000/0001-00"></div>
+        <div class="input-group"><label class="input-label">UF Destino</label><select class="input"><option>GO</option><option>SP</option><option>MT</option><option>MS</option><option>PR</option></select></div>
+        <div class="input-group"><label class="input-label">Produto</label><select class="input"><option>Soja em Grao</option><option>Milho em Grao</option><option>Algodao em Pluma</option></select></div>
+        <div class="input-group"><label class="input-label">Quantidade (sc)</label><input type="number" class="input" placeholder="0"></div>
+        <div class="input-group"><label class="input-label">Valor Unit. (R$)</label><input type="number" class="input" placeholder="0,00"></div>
+        <div class="input-group"><label class="input-label">Valor Total (R$)</label><input type="number" class="input" placeholder="0,00" readonly></div>
+        <div class="input-group"><label class="input-label">CFOP</label><select class="input"><option>5101 — Venda producao propria</option><option>6101 — Venda prod. propria interestadual</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-nfpe')">Cancelar</button><button class="btn btn-primary"><i data-lucide="send"></i> Emitir e Transmitir SEFAZ</button></div>
+  </div>
+</div>
+
+<div id="modal-atividade" class="modal-overlay" onclick="closeModalOutside(event,'modal-atividade')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Registrar Atividade</div><button class="modal-close" onclick="closeModal('modal-atividade')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid fg2">
+        <div class="input-group"><label class="input-label">Tipo de Atividade</label><select class="input"><option>Plantio</option><option>Aplicacao</option><option>Colheita</option><option>Monitoramento</option><option>Outros</option></select></div>
+        <div class="input-group"><label class="input-label">Data</label><input type="date" class="input"></div>
+        <div class="input-group"><label class="input-label">Talhao</label><select class="input"><option>T01</option><option>T02</option><option>T03</option><option>T04</option></select></div>
+        <div class="input-group"><label class="input-label">Area (ha)</label><input type="number" class="input" placeholder="0"></div>
+        <div class="input-group"><label class="input-label">Responsavel</label><select class="input"><option>Marcos Antonio</option><option>Jose Ribeiro</option><option>Fatima Lima</option></select></div>
+        <div class="input-group"><label class="input-label">Equipamento</label><select class="input"><option>JD S790</option><option>CNH 7240</option><option>Jacto 3030</option><option>Manual</option></select></div>
+        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Observacoes</label><textarea class="input"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-atividade')">Cancelar</button><button class="btn btn-primary"><i data-lucide="save"></i> Salvar Atividade</button></div>
+  </div>
+</div>
+
+<div id="modal-insumo" class="modal-overlay" onclick="closeModalOutside(event,'modal-insumo')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Entrada de Insumo</div><button class="modal-close" onclick="closeModal('modal-insumo')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid fg2">
+        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Produto</label><input type="text" class="input" placeholder="Nome do produto"></div>
+        <div class="input-group"><label class="input-label">Tipo</label><select class="input"><option>Herbicida</option><option>Fungicida</option><option>Inseticida</option><option>Fertilizante</option><option>Semente</option></select></div>
+        <div class="input-group"><label class="input-label">Unidade</label><select class="input"><option>L</option><option>kg</option><option>ton</option><option>sc</option></select></div>
+        <div class="input-group"><label class="input-label">Quantidade</label><input type="number" class="input" placeholder="0"></div>
+        <div class="input-group"><label class="input-label">Valor Unitario (R$)</label><input type="number" class="input" placeholder="0,00"></div>
+        <div class="input-group"><label class="input-label">Validade</label><input type="month" class="input"></div>
+        <div class="input-group"><label class="input-label">Fornecedor</label><input type="text" class="input" placeholder="Nome do fornecedor"></div>
+        <div class="input-group"><label class="input-label">Nota Fiscal</label><input type="text" class="input" placeholder="NF-e 000000"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-insumo')">Cancelar</button><button class="btn btn-primary"><i data-lucide="save"></i> Registrar Entrada</button></div>
+  </div>
+</div>
+
+<div id="modal-rh" class="modal-overlay" onclick="closeModalOutside(event,'modal-rh')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Novo Funcionario</div><button class="modal-close" onclick="closeModal('modal-rh')"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid fg2">
+        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Nome Completo</label><input type="text" class="input" placeholder="Nome do funcionario"></div>
+        <div class="input-group"><label class="input-label">CPF</label><input type="text" class="input" placeholder="000.000.000-00"></div>
+        <div class="input-group"><label class="input-label">Funcao</label><select class="input"><option>Operador de Maquina</option><option>Motorista</option><option>Pecuarista</option><option>Mecanico</option><option>Auxiliar</option></select></div>
+        <div class="input-group"><label class="input-label">Tipo de Contrato</label><select class="input"><option>CLT</option><option>Temporario</option><option>Empreitada</option></select></div>
+        <div class="input-group"><label class="input-label">Salario Base (R$)</label><input type="number" class="input" placeholder="0,00"></div>
+        <div class="input-group"><label class="input-label">Data de Admissao</label><input type="date" class="input"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-rh')">Cancelar</button><button class="btn btn-primary"><i data-lucide="user-plus"></i> Cadastrar</button></div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const titles = {
+    dashboard: 'Visao Geral',
+    financeiro: 'Dashboard Financeiro',
+    arrendamentos: 'Arrendamentos',
+    lcdpr: 'LCDPR',
+    fiscal: 'Documentos Fiscais',
+    operacional: 'Modulo Operacional',
+    insumos: 'Gestao de Insumos',
+    armazenagem: 'Armazenagem',
+    maquinario: 'Maquinario',
+    mapas: 'Mapas / Talhoes',
+    pecuaria: 'Pecuaria',
+    rastreabilidade: 'Rastreabilidade',
+    rh: 'RH e Tarefas',
+    alertas: 'Alertas',
+    integracao: 'Integracao'
+  };
+
+  let currentView = 'dashboard';
+  let charts = {};
+
+  function navigate(id, el) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const view = document.getElementById('view-' + id);
+    if (view) view.classList.add('active');
+    if (el) el.classList.add('active');
+    document.getElementById('topbar-title').textContent = titles[id] || id;
+    currentView = id;
+    closeSidebar();
+    setTimeout(() => initCharts(id), 50);
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function closeModalOutside(e, id) {
+    if (e.target === document.getElementById(id)) closeModal(id);
+  }
+
+  function toggleOffline(el) {
+    const label = document.getElementById('conn-label');
+    if (label.textContent === 'Online') {
+      label.textContent = 'Offline';
+      el.classList.remove('online');
+    } else {
+      label.textContent = 'Online';
+      el.classList.add('online');
+    }
+  }
+
+  function switchTab(btn, targetId) {
+    const parent = btn.closest('.view');
+    parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tabBtns = parent.querySelectorAll('.tab-btn');
+    tabBtns.forEach(b => {
+      const tgt = parent.querySelector('#' + b.getAttribute('onclick').match(/switchTab\(this,'([^']+)'\)/)?.[1]);
+      if (tgt) tgt.style.display = 'none';
+    });
+    const target = parent.querySelector('#' + targetId);
+    if (target) target.style.display = '';
+  }
+
+  // ── CHARTS ──
+  const cDefaults = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#142219', borderColor: '#1D3422', borderWidth: 1, titleColor: '#D6E8D8', bodyColor: '#7A9E7E', padding: 10 } },
+    scales: {
+      x: { grid: { color: '#1D3422' }, ticks: { color: '#4A6B4E', font: { family: 'Barlow Condensed', size: 11 } } },
+      y: { grid: { color: '#1D3422' }, ticks: { color: '#4A6B4E', font: { family: 'Barlow Condensed', size: 11 } } }
+    }
+  };
+
+  function mk(id, type, data, opts) {
+    if (charts[id]) { charts[id].destroy(); }
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    charts[id] = new Chart(canvas, { type, data, options: { ...cDefaults, ...opts } });
+  }
+
+  function initCharts(view) {
+    if (view === 'dashboard' || view === undefined) {
+      mk('chartFluxo', 'bar', {
+        labels: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
+        datasets: [
+          { label: 'Receitas', data: [280,190,420,310,180,90,40,380,850,920,680,460], backgroundColor: 'rgba(61,184,90,0.7)', borderRadius: 4, borderSkipped: false },
+          { label: 'Despesas', data: [180,220,310,280,240,180,120,280,420,380,320,180], backgroundColor: 'rgba(224,82,82,0.5)', borderRadius: 4, borderSkipped: false }
+        ]
+      }, { plugins: { legend: { display: true, labels: { color: '#7A9E7E', font: { family: 'Barlow', size: 11 } } } } });
+    }
+    if (view === 'financeiro') {
+      mk('chartCusto', 'bar', {
+        labels: ['Soja T01','Soja T02','Milho T03','Algodao T04','Milho T05','Soja T06'],
+        datasets: [{ data: [2180,2310,1840,4200,1980,2450], backgroundColor: ['#3DB85A','#3DB85A','#D4900A','#4A90D9','#D4900A','#E05252'], borderRadius: 6, borderSkipped: false }]
+      }, { indexAxis: 'y', plugins: { legend: { display: false } } });
+    }
+    if (view === 'maquinario') {
+      mk('chartComb', 'line', {
+        labels: ['Jan','Fev','Mar','Abr','Mai','Jun'],
+        datasets: [{ label: 'Litros', data: [12400,14200,18800,18400,null,null], borderColor: '#D4900A', backgroundColor: 'rgba(212,144,10,0.1)', borderWidth: 2, fill: true, tension: 0.4, pointBackgroundColor: '#D4900A' }]
+      }, {});
+    }
+    if (view === 'pecuaria') {
+      mk('chartRebanho', 'doughnut', {
+        labels: ['Vacas','Novilhas','Bezerras','Bois','Novilhos','Touros'],
+        datasets: [{ data: [82,54,38,46,22,6], backgroundColor: ['#3DB85A','#4A90D9','#D4900A','#E05252','#5B8A52','#264832'], borderWidth: 0, hoverOffset: 6 }]
+      }, { scales: { x: { display: false }, y: { display: false } }, plugins: { legend: { display: true, position: 'bottom', labels: { color: '#7A9E7E', font: { family: 'Barlow', size: 10 }, padding: 8, boxWidth: 10 } } } });
+    }
+    if (view === 'integracao') {
+      mk('chartMeteo', 'line', {
+        labels: ['01/04','02/04','03/04','04/04','05/04','06/04'],
+        datasets: [
+          { label: 'Chuva (mm)', data: [0,12,28,8,0,4], borderColor: '#4A90D9', backgroundColor: 'rgba(74,144,217,0.15)', fill: true, tension: 0.4, yAxisID: 'y1' },
+          { label: 'Temp (C)', data: [30,27,25,29,31,28], borderColor: '#D4900A', borderWidth: 2, tension: 0.4, yAxisID: 'y2' }
+        ]
+      }, { plugins: { legend: { display: true, labels: { color: '#7A9E7E', font: { size: 10 } } } }, scales: { x: { grid: { color: '#1D3422' }, ticks: { color: '#4A6B4E', font: { size: 10 } } }, y1: { grid: { color: '#1D3422' }, ticks: { color: '#4A90D9', font: { size: 10 } }, position: 'left' }, y2: { grid: { display: false }, ticks: { color: '#D4900A', font: { size: 10 } }, position: 'right' } } });
+    }
+  }
+
+  // Init on load
+  setTimeout(() => initCharts('dashboard'), 100);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      closeSidebar();
+    }
+  });
+
+  // Re-render icons after navigation
+  const origNav = navigate;
+</script>
+</body>
+</html>
